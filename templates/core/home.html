@@ -1,0 +1,395 @@
+{% extends "base.html" %}
+{% load static store_extras %}
+
+{% block title %}MATHA STORES · Everything your home needs, all in one place{% endblock %}
+
+{% block content %}
+<!-- ================= HERO ================= -->
+<section class="hero" data-hero>
+  <div class="hero-glow hero-glow--a"></div>
+  <div class="hero-glow hero-glow--b"></div>
+  <div class="container hero-inner">
+    <div class="hero-copy">
+      <span class="hero-badge" data-reveal>
+        <span class="pulse-dot"></span> Aruvikuzhy · Pallikathodu · Kottayam
+      </span>
+      <h1 class="hero-title" data-reveal>
+        Everything Your Home Needs,<br>
+        <em>All in One Place.</em>
+      </h1>
+      <p class="hero-sub" data-reveal>
+        MATHA STORES brings the shelves of your neighbourhood supermarket online —
+        farm-fresh vegetables, pantry staples, snacks, beverages and personal care,
+        hand-picked by Daiz Mathew and delivered across Kottayam.
+      </p>
+      <div class="hero-actions" data-reveal>
+        <a href="{% url 'store:shop' %}" class="btn btn--primary btn--lg">
+          Shop Now
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+        </a>
+        <a href="#categories" class="btn btn--outline btn--lg">Explore Categories</a>
+      </div>
+      <dl class="hero-stats" data-reveal>
+        <div><dt>8</dt><dd>Curated aisles</dd></div>
+        <div><dt>₹{{ store_settings.free_delivery_above|floatformat:0 }}+</dt><dd>Free delivery</dd></div>
+        <div><dt>7 AM–9:30 PM</dt><dd>Open every day</dd></div>
+      </dl>
+    </div>
+
+    <div class="hero-visual" data-reveal>
+      <div class="hero-canvas" id="hero-canvas" data-hero-canvas aria-hidden="true"></div>
+      <div class="hero-fallback" data-hero-fallback>
+        {% for category in categories|slice:":4" %}
+          <div class="float-card float-card--{{ forloop.counter }}">
+            {% if category.image %}<img src="{{ category.image.url }}" alt="" loading="eager">{% endif %}
+            <span>{{ category.name }}</span>
+          </div>
+        {% endfor %}
+      </div>
+      <div class="float-chip float-chip--fresh">
+        <span class="chip-emoji">🥬</span>
+        <div><strong>Fresh today</strong><small>Picked this morning</small></div>
+      </div>
+      <div class="float-chip float-chip--delivery">
+        <span class="chip-emoji">⚡</span>
+        <div><strong>Local delivery</strong><small>Within Aruvikuzhy</small></div>
+      </div>
+      <div class="float-chip float-chip--offer">
+        <span class="chip-emoji">🏷️</span>
+        <div><strong>Member coupons</strong><small>Save on every basket</small></div>
+      </div>
+      <span class="hero-ring"></span>
+    </div>
+  </div>
+  <a class="scroll-cue" href="#categories" aria-label="Scroll to categories"><span></span></a>
+</section>
+
+<!-- ================= TRUST STRIP ================= -->
+<section class="trust-strip">
+  <div class="container trust-inner">
+    <div class="trust-item">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 7h11v10H3zM14 10h4l3 3v4h-7z"/><circle cx="7" cy="18" r="1.6"/><circle cx="17.5" cy="18" r="1.6"/></svg>
+      <div><strong>Doorstep delivery</strong><span>Local routes around Kottayam</span></div>
+    </div>
+    <div class="trust-item">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3l8 4v6c0 4.4-3.4 7.4-8 8-4.6-.6-8-3.6-8-8V7z"/><path d="m8.5 12 2.5 2.5 4.5-4.8"/></svg>
+      <div><strong>Secure checkout</strong><span>COD or verified Razorpay payments</span></div>
+    </div>
+    <div class="trust-item">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 21s-7-4.3-7-10a7 7 0 1 1 14 0c0 5.7-7 10-7 10Z"/><circle cx="12" cy="11" r="2.6"/></svg>
+      <div><strong>Real neighbourhood store</strong><span>Near Aruvikuzhy Waterfalls</span></div>
+    </div>
+    <div class="trust-item">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 7h16v10H4z"/><path d="M4 11h16"/><circle cx="8" cy="19" r="1.2"/><circle cx="16" cy="19" r="1.2"/></svg>
+      <div><strong>Easy reordering</strong><span>Repeat your last basket in a click</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CATEGORIES ================= -->
+<section class="section" id="categories">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow">Shop by aisle</span>
+        <h2 class="section-title">Popular categories</h2>
+      </div>
+      <a class="text-link" href="{% url 'store:shop' %}">Browse all products
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+      </a>
+    </div>
+    <div class="category-grid">
+      {% for category in categories %}
+        <a class="category-card" href="{{ category.get_absolute_url }}" data-reveal>
+          <div class="category-media">
+            {% if category.image %}
+              <img src="{{ category.image.url }}" alt="{{ category.name }}" loading="lazy">
+            {% else %}
+              <span class="media-fallback">{{ category.name|slice:":1" }}</span>
+            {% endif %}
+            <span class="category-count">{{ category.live_products }} items</span>
+          </div>
+          <div class="category-body">
+            <h3>{{ category.name }}</h3>
+            <p>{{ category.tagline|default:category.description|truncatechars:62 }}</p>
+            <span class="category-arrow">Shop now →</span>
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- ================= BEST SELLERS ================= -->
+<section class="section section--cream">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow">Loved by the neighbourhood</span>
+        <h2 class="section-title">Best-selling this week</h2>
+      </div>
+      <a class="text-link" href="{% url 'store:shop' %}?sort=popular">See all</a>
+    </div>
+    <div class="product-grid">
+      {% for product in best_sellers %}
+        {% include "partials/product_card.html" with product=product %}
+      {% empty %}
+        <p class="empty-note">Products will appear here once the shopkeeper adds stock.</p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- ================= OFFERS ================= -->
+<section class="section offers-section" id="offers">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow">Today's special offers</span>
+        <h2 class="section-title">Save a little on every basket</h2>
+      </div>
+      <a class="text-link" href="{% url 'store:offers' %}">All offers</a>
+    </div>
+
+    {% if live_coupons %}
+      <div class="coupon-strip">
+        {% for coupon in live_coupons %}
+          <div class="coupon-card">
+            <span class="coupon-tag">Coupon</span>
+            <strong>{{ coupon.code }}</strong>
+            <p>
+              {% if coupon.discount_type == 'percent' %}
+                {{ coupon.value|floatformat:0 }}% off
+              {% else %}
+                ₹{{ coupon.value|inr }} off
+              {% endif %}
+              {% if coupon.min_order_value %}above ₹{{ coupon.min_order_value|inr }}{% endif %}
+            </p>
+            <span class="coupon-expiry">Valid till {{ coupon.valid_to|date:"d M" }}</span>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <div class="product-grid">
+      {% for product in offer_products|slice:":4" %}
+        {% include "partials/product_card.html" with product=product %}
+      {% empty %}
+        <p class="empty-note">No discounted items right now. Check back tomorrow.</p>
+      {% endfor %}
+    </div>
+
+    <div class="offer-highlight" data-reveal>
+      <div class="offer-highlight-copy">
+        <span class="eyebrow eyebrow--light">MATHA member perk</span>
+        <h3>Free delivery over ₹{{ store_settings.free_delivery_above|floatformat:0 }}</h3>
+        <p>Fill your basket with the week's essentials and we'll bring it to your gate at no extra cost.</p>
+      </div>
+      {% if store_settings.loyalty_enabled %}
+        <div class="offer-highlight-stat">
+          <strong>{{ store_settings.loyalty_points_per_100 }}</strong>
+          <span>loyalty point{{ store_settings.loyalty_points_per_100|pluralize }} per ₹100 spent</span>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<!-- ================= FEATURED ================= -->
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow">Shopkeeper's picks</span>
+        <h2 class="section-title">Featured products</h2>
+      </div>
+      <a class="text-link" href="{% url 'store:shop' %}?sort=newest">New arrivals</a>
+    </div>
+    <div class="product-grid">
+      {% for product in featured_products %}
+        {% include "partials/product_card.html" with product=product %}
+      {% empty %}
+        <p class="empty-note">Featured picks are on the way.</p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- ================= FRESH ================= -->
+<section class="section fresh-section">
+  <div class="container fresh-panel">
+    <div class="fresh-media" data-reveal>
+      {% if fresh_category.image %}
+        <img src="{{ fresh_category.image.url }}" alt="{{ fresh_category.name }}">
+      {% endif %}
+      <div class="fresh-media-badge">
+        <strong>Fresh today</strong>
+        <span>From local farms around Kottayam</span>
+      </div>
+    </div>
+    <div class="fresh-copy" data-reveal>
+      <span class="eyebrow">Farm to doorstep</span>
+      <h2 class="section-title">Fresh vegetables &amp; daily essentials</h2>
+      <p>Tomatoes, onions, curry leaves, coconut and the small things that make a Kerala kitchen run — weighed, packed and ready for your kitchen.</p>
+      <ul class="fresh-list">
+        {% for product in fresh_products|slice:":5" %}
+          <li>
+            <a href="{{ product.get_absolute_url }}">
+              <span class="fresh-dot"></span>
+              <span class="fresh-name">{{ product.name }}</span>
+              <span class="fresh-unit">{{ product.unit }}</span>
+              <span class="fresh-price">₹{{ product.current_price|inr }}</span>
+            </a>
+          </li>
+        {% empty %}
+          <li class="fresh-empty">Fresh stock is updated every morning.</li>
+        {% endfor %}
+      </ul>
+      <a class="btn btn--primary" href="{% url 'store:category' 'vegetables' %}">Shop fresh produce</a>
+    </div>
+  </div>
+</section>
+
+<!-- ================= WHY ================= -->
+<section class="section section--cream">
+  <div class="container">
+    <div class="section-head section-head--center">
+      <div>
+        <span class="eyebrow">Why MATHA STORES</span>
+        <h2 class="section-title">The convenience of online, the trust of a local shop</h2>
+      </div>
+    </div>
+    <div class="features-grid">
+      <div class="feature-card" data-reveal>
+        <span class="feature-icon">🍅</span>
+        <h3>Freshness you can see</h3>
+        <p>Produce is checked and restocked daily. If something isn't right, tell us on WhatsApp and we'll sort it out.</p>
+      </div>
+      <div class="feature-card" data-reveal>
+        <span class="feature-icon">🕒</span>
+        <h3>Same-day local delivery</h3>
+        <p>Orders before the evening cut-off are packed the same day and routed through Aruvikuzhy and Pallikathodu.</p>
+      </div>
+      <div class="feature-card" data-reveal>
+        <span class="feature-icon">💳</span>
+        <h3>Pay your way</h3>
+        <p>Cash on Delivery, or a verified online payment through Razorpay. No surprises at the door.</p>
+      </div>
+      <div class="feature-card" data-reveal>
+        <span class="feature-icon">📦</span>
+        <h3>Honest stock counts</h3>
+        <p>Availability updates as orders are packed, so you won't order something we don't have.</p>
+      </div>
+      <div class="feature-card" data-reveal>
+        <span class="feature-icon">🏷️</span>
+        <h3>Local offers &amp; coupons</h3>
+        <p>Discounts on everyday staples, member coupons and loyalty points that add up quietly.</p>
+      </div>
+      <div class="feature-card" data-reveal>
+        <span class="feature-icon">🤝</span>
+        <h3>People, not algorithms</h3>
+        <p>Message the shop directly. Daiz and the team know their regulars by name — online or in the aisle.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PROMO BANNER ================= -->
+{% if promo_banners %}
+  <section class="section">
+    <div class="container">
+      {% for banner in promo_banners %}
+        <div class="promo-banner" data-reveal>
+          <div class="promo-copy">
+            {% if banner.badge %}<span class="promo-badge">{{ banner.badge }}</span>{% endif %}
+            <h2>{{ banner.title }}</h2>
+            <p>{{ banner.subtitle }}</p>
+            <a class="btn btn--cream" href="{{ banner.link|default:'/shop/' }}">Explore the offer</a>
+          </div>
+          {% if banner.image %}
+            <div class="promo-art"><img src="{{ banner.image.url }}" alt="{{ banner.title }}"></div>
+          {% endif %}
+        </div>
+      {% endfor %}
+    </div>
+  </section>
+{% endif %}
+
+<!-- ================= TESTIMONIALS ================= -->
+<section class="section section--cream">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow">From our customers</span>
+        <h2 class="section-title">Kind words from the neighbourhood</h2>
+      </div>
+      {% if rating_summary.total %}
+        <div class="rating-summary">
+          <strong>{{ rating_summary.avg|floatformat:1 }}</strong>
+          <span class="stars">★★★★★</span>
+          <small>{{ rating_summary.total }} review{{ rating_summary.total|pluralize }}</small>
+        </div>
+      {% endif %}
+    </div>
+    <div class="testimonial-grid">
+      {% for review in testimonials %}
+        <figure class="testimonial" data-reveal>
+          <div class="stars" aria-label="{{ review.rating }} out of 5">{% for _ in review.rating|star_range %}★{% endfor %}</div>
+          <blockquote>{{ review.comment }}</blockquote>
+          <figcaption>
+            <span class="avatar-initial">{{ review.user.first_name|default:review.user.username|slice:":1"|upper }}</span>
+            <span><strong>{{ review.user.first_name|default:review.user.username }}</strong>
+            <small>{{ review.product.name }}</small></span>
+          </figcaption>
+        </figure>
+      {% empty %}
+        <p class="empty-note">Customer reviews will appear here after the first delivered orders.</p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- ================= NEWSLETTER ================= -->
+<section class="newsletter-section">
+  <div class="container">
+    <div class="newsletter" data-reveal>
+      <div class="newsletter-copy">
+        <span class="eyebrow eyebrow--light">Stay in the loop</span>
+        <h2>Fresh offers, straight from the shop.</h2>
+        <p>Weekly specials, seasonal produce notes and member-only coupons. No spam — just groceries.</p>
+      </div>
+      <form class="newsletter-form" method="post" action="{% url 'core:newsletter' %}">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.path }}">
+        <input class="newsletter-input" type="email" name="email" required placeholder="Enter your email address" aria-label="Email address">
+        <button type="submit" class="btn btn--cream">Subscribe</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CONTACT ================= -->
+<section class="section contact-band">
+  <div class="container contact-band-inner">
+    <div>
+      <span class="eyebrow">Visit the shop</span>
+      <h2 class="section-title">Near Aruvikuzhy Waterfalls</h2>
+      <p>{{ store_settings.address }}</p>
+      <p class="muted">Open {{ store_settings.opening_hours }} · {{ store_settings.phone }}</p>
+    </div>
+    <div class="contact-band-actions">
+      <a class="btn btn--primary" href="https://wa.me/{{ store_settings.whatsapp_number }}" target="_blank" rel="noopener">Chat on WhatsApp</a>
+      <a class="btn btn--outline" href="{% url 'core:contact' %}">Contact us</a>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" defer></script>
+<script type="importmap">
+  { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
+</script>
+<script type="module" src="{% static 'js/hero3d.js' %}"></script>
+{% endblock %}

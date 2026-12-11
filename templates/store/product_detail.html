@@ -1,0 +1,209 @@
+{% extends "base.html" %}
+{% load store_extras %}
+{% block title %}{{ product.name }} · MATHA STORES{% endblock %}
+{% block description %}{{ product.description|truncatechars:150 }}{% endblock %}
+
+{% block content %}
+<div class="container">
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="{% url 'core:home' %}">Home</a><span class="sep">/</span>
+    <a href="{{ product.category.get_absolute_url }}">{{ product.category.name }}</a><span class="sep">/</span>
+    <span>{{ product.name }}</span>
+  </nav>
+
+  <div class="pdp">
+    <div class="pdp-media">
+      <div class="pdp-main-image">
+        {% if product.image %}
+          <img src="{{ product.image.url }}" alt="{{ product.name }}">
+        {% else %}
+          <span class="media-fallback">{{ product.name|slice:":1" }}</span>
+        {% endif %}
+        <div class="pdp-badges">
+          {% if product.has_discount %}<span class="product-badge product-badge--save">{{ product.discount_percent }}% off</span>{% endif %}
+          {% if product.is_featured %}<span class="product-badge product-badge--low">Shopkeeper's pick</span>{% endif %}
+        </div>
+      </div>
+      {% if product.gallery.exists %}
+        <div class="pdp-thumbs">
+          {% if product.image %}
+            <a href="{{ product.image.url }}" target="_blank" rel="noopener"><img src="{{ product.image.url }}" alt="{{ product.name }}"></a>
+          {% endif %}
+          {% for image in product.gallery.all %}
+            <a href="{{ image.image.url }}" target="_blank" rel="noopener"><img src="{{ image.image.url }}" alt="{{ image.alt_text|default:product.name }}"></a>
+          {% endfor %}
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="pdp-info">
+      <span class="pdp-cat">{{ product.category.name }}{% if product.brand %} · {{ product.brand }}{% endif %}</span>
+      <h1>{{ product.name }}</h1>
+      <div class="pdp-rating">
+        <span class="stars">{% for _ in average|star_range %}★{% endfor %}</span>
+        <span>{{ average|floatformat:1|default:"New" }} · {{ product.review_count }} review{{ product.review_count|pluralize }}</span>
+        <span>·</span>
+        <span>SKU {{ product.sku }}</span>
+      </div>
+
+      <div class="pdp-price-row">
+        <span class="pdp-price">₹{{ product.current_price|inr }}</span>
+        {% if product.has_discount %}
+          <span class="pdp-old">₹{{ product.price|inr }}</span>
+          <span class="pdp-save">Save ₹{{ product.saving|inr }}</span>
+        {% endif %}
+      </div>
+      <span class="pdp-unit">Pack size: {{ product.unit }}</span>
+
+      <div class="pdp-stock">
+        <span class="stock-dot {% if product.stock == 0 %}stock-dot--out{% elif product.is_low_stock %}stock-dot--low{% endif %}"></span>
+        {{ product.stock_label }}
+        {% if product.stock > 0 %}<span class="muted">· Ready to pack today</span>{% endif %}
+      </div>
+
+      <div class="pdp-desc">
+        {% if product.description %}
+          {{ product.description|linebreaks }}
+        {% else %}
+          <p>A dependable everyday pick from the MATHA STORES shelves, stored and handled with care.</p>
+        {% endif %}
+      </div>
+
+      <div class="pdp-buy">
+        <form method="post" action="{% url 'store:cart_add' product.id %}" data-ajax-cart>
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{{ request.path }}">
+          <div class="pdp-buy-row">
+            <div class="qty-stepper" data-stepper>
+              <button type="button" class="qty-btn" data-step="-1" aria-label="Decrease quantity">−</button>
+              <input class="qty-input" type="number" name="quantity" value="1" min="1" max="{{ product.stock|default:1 }}" aria-label="Quantity">
+              <button type="button" class="qty-btn" data-step="1" aria-label="Increase quantity">+</button>
+            </div>
+            <button type="submit" class="btn btn--primary btn--lg" {% if product.stock == 0 %}disabled{% endif %}>
+              {% if product.stock == 0 %}Out of stock{% else %}Add to cart · ₹{{ product.current_price|inr }}{% endif %}
+            </button>
+          </div>
+        </form>
+        <div class="pdp-secondary">
+          <form method="post" action="{% url 'store:wishlist_toggle' product.id %}" data-wishlist-form>
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.path }}">
+            <button type="submit" class="link-btn {% if wishlisted %}is-active{% endif %}">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="{% if wishlisted %}currentColor{% else %}none{% endif %}" stroke="currentColor" stroke-width="1.8"><path d="M20.8 5.6a5 5 0 0 0-7.1 0L12 7.3l-1.7-1.7a5 5 0 1 0-7.1 7.1L12 21l8.8-8.3a5 5 0 0 0 0-7.1Z"/></svg>
+              {% if wishlisted %}Saved to wishlist{% else %}Add to wishlist{% endif %}
+            </button>
+          </form>
+          <a class="link-btn" href="https://wa.me/{{ store_settings.whatsapp_number }}?text=Hi%20MATHA%20STORES%2C%20is%20{{ product.name|urlencode }}%20available%3F" target="_blank" rel="noopener">Ask about this product</a>
+        </div>
+        <div class="pdp-trust">
+          <div><strong>Cash on Delivery</strong>Pay when it arrives</div>
+          <div><strong>Local delivery</strong>Free over ₹{{ store_settings.free_delivery_above|floatformat:0 }}</div>
+          <div><strong>Real stock</strong>Counts update with every order</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="pdp-sections">
+    <div>
+      <div class="review-panel">
+        <h2>Customer reviews</h2>
+        <div class="review-list">
+          {% for review in reviews %}
+            <article class="review-card">
+              <div class="review-head">
+                <span class="avatar-initial">{{ review.user.first_name|default:review.user.username|slice:":1"|upper }}</span>
+                <div>
+                  <strong>{{ review.user.first_name|default:review.user.username }}</strong>
+                  <div class="stars">{% for _ in review.rating|star_range %}★{% endfor %}</div>
+                </div>
+                <small>{{ review.created_at|date:"d M Y" }}</small>
+              </div>
+              {% if review.title %}<h4>{{ review.title }}</h4>{% endif %}
+              <p>{{ review.comment }}</p>
+            </article>
+          {% empty %}
+            <p class="muted">No reviews yet. Bought this? Be the first to share how it was.</p>
+          {% endfor %}
+        </div>
+
+        {% if user.is_authenticated %}
+          <form class="review-form" method="post" action="{% url 'store:review' product.slug %}">
+            {% csrf_token %}
+            <h3>{% if user_review %}Update your review{% else %}Write a review{% endif %}</h3>
+            <div class="form-group">
+              <label>Your rating</label>
+              <div class="rating-input">
+                {% for radio in review_form.rating %}
+                  <label>{{ radio.tag }} {{ radio.choice_label }}</label>
+                {% endfor %}
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="{{ review_form.title.id_for_label }}">Title</label>
+              {{ review_form.title }}
+            </div>
+            <div class="form-group">
+              <label for="{{ review_form.comment.id_for_label }}">Your review</label>
+              {{ review_form.comment }}
+              {% for error in review_form.comment.errors %}<p class="form-error">{{ error }}</p>{% endfor %}
+            </div>
+            <button type="submit" class="btn btn--primary btn--sm">Submit review</button>
+          </form>
+        {% else %}
+          <p class="muted" style="margin-top:16px;"><a class="text-link" href="{% url 'accounts:login' %}?next={{ request.path }}">Sign in</a> to write a review.</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <aside>
+      <div class="review-summary">
+        <div class="review-score">
+          <strong>{{ average|floatformat:1|default:"–" }}</strong>
+          <div>
+            <div class="stars">{% for _ in average|star_range %}★{% endfor %}</div>
+            <small>{{ product.review_count }} verified review{{ product.review_count|pluralize }}</small>
+          </div>
+        </div>
+        {% for star, count in rating_breakdown.items %}
+          <div class="rating-bar-row">
+            <span>{{ star }}★</span>
+            <div class="rating-bar"><div class="rating-bar-fill" style="width:{{ count|percent_of:product.review_count }}%"></div></div>
+            <span>{{ count }}</span>
+          </div>
+        {% endfor %}
+      </div>
+
+      <div class="related-panel" style="margin-top:20px;">
+        <h3>Often bought with</h3>
+        <div class="mini-product-list">
+          {% for item in related %}
+            <a class="mini-product" href="{{ item.get_absolute_url }}">
+              {% if item.image %}<img src="{{ item.image.url }}" alt="{{ item.name }}">{% else %}<span class="media-fallback">{{ item.name|slice:":1" }}</span>{% endif %}
+              <span><strong>{{ item.name }}</strong><small>{{ item.unit }}</small></span>
+              <span class="price">₹{{ item.current_price|inr }}</span>
+            </a>
+          {% empty %}
+            <p class="muted" style="font-size:.82rem;">More from this aisle coming soon.</p>
+          {% endfor %}
+        </div>
+      </div>
+
+      {% if recent_products %}
+        <div class="related-panel" style="margin-top:20px;">
+          <h3>Recently viewed</h3>
+          <div class="mini-product-list">
+            {% for item in recent_products %}
+              <a class="mini-product" href="{{ item.get_absolute_url }}">
+                {% if item.image %}<img src="{{ item.image.url }}" alt="{{ item.name }}">{% else %}<span class="media-fallback">{{ item.name|slice:":1" }}</span>{% endif %}
+                <span><strong>{{ item.name }}</strong><small>{{ item.unit }}</small></span>
+                <span class="price">₹{{ item.current_price|inr }}</span>
+              </a>
+            {% endfor %}
+          </div>
+        </div>
+      {% endif %}
+    </aside>
+  </div>
+</div>
+{% endblock %}

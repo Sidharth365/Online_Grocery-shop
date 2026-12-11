@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Something went wrong · MATHA STORES{% endblock %}
+{% block content %}
+<section class="section error-page">
+  <div class="container error-inner">
+    <span class="error-code">500</span>
+    <h1>We dropped a bag of groceries.</h1>
+    <p>Something went wrong on our side. Please try again in a moment, or message the shop on WhatsApp.</p>
+    <div class="error-actions">
+      <a class="btn btn--primary" href="{% url 'core:home' %}">Back to home</a>
+      <a class="btn btn--outline" href="{% url 'core:contact' %}">Contact us</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

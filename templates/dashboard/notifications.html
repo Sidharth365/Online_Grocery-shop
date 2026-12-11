@@ -1,0 +1,27 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Notifications · MATHA STORES{% endblock %}
+{% block dash_title %}Notifications{% endblock %}
+
+{% block content %}
+<div class="dash-page-head">
+  <div><h1>Notifications</h1><p>New orders, stock alerts and payment updates.</p></div>
+</div>
+
+<div class="dash-card">
+  {% for notification in notifications %}
+    <div class="list-row" style="align-items:flex-start;">
+      <span style="font-size:1.1rem;">
+        {% if notification.kind == 'stock' %}⚠️{% elif notification.kind == 'payment' %}💳{% elif notification.kind == 'order' %}🧾{% else %}🔔{% endif %}
+      </span>
+      <div>
+        <strong>{{ notification.title }}</strong>
+        <div class="meta" style="max-width:60ch;">{{ notification.message }}</div>
+        {% if notification.link %}<a class="text-link" href="{{ notification.link }}" style="font-size:.76rem;">Open</a>{% endif %}
+      </div>
+      <span class="value" style="font-weight:500;color:var(--muted);font-size:.72rem;">{{ notification.created_at|timesince }} ago</span>
+    </div>
+  {% empty %}
+    <p class="dash-empty">No notifications yet.</p>
+  {% endfor %}
+</div>
+{% endblock %}

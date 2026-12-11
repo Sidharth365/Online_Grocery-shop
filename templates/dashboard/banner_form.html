@@ -1,0 +1,75 @@
+{% extends "dashboard/base.html" %}
+{% block title %}{{ title }} · MATHA STORES{% endblock %}
+{% block dash_title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="dash-page-head">
+  <div><h1>{{ title }}</h1><p>Banners are shown only while their schedule window is live.</p></div>
+  <a class="btn btn--outline btn--sm" href="{% url 'dashboard:banners' %}">← Back</a>
+</div>
+
+<form method="post" enctype="multipart/form-data" class="dash-form" novalidate>
+  {% csrf_token %}
+  <div class="dash-grid detail-grid">
+    <section class="form-card">
+      <h2>Banner content</h2>
+      <div class="form-group">
+        <label for="{{ form.title.id_for_label }}">Title *</label>
+        {{ form.title }}{% for e in form.title.errors %}<p class="form-error">{{ e }}</p>{% endfor %}
+      </div>
+      <div class="form-group">
+        <label for="{{ form.subtitle.id_for_label }}">Subtitle</label>
+        {{ form.subtitle }}
+      </div>
+      <div class="form-grid-2">
+        <div class="form-group">
+          <label for="{{ form.badge.id_for_label }}">Badge label</label>
+          {{ form.badge }}
+        </div>
+        <div class="form-group">
+          <label for="{{ form.link.id_for_label }}">Link</label>
+          {{ form.link }}
+          <p class="form-help">e.g. /category/beverages/</p>
+        </div>
+      </div>
+      <div class="form-grid-2">
+        <div class="form-group">
+          <label for="{{ form.placement.id_for_label }}">Placement</label>
+          {{ form.placement }}
+        </div>
+        <div class="form-group">
+          <label for="{{ form.sort_order.id_for_label }}">Sort order</label>
+          {{ form.sort_order }}
+        </div>
+      </div>
+      <div class="form-grid-2">
+        <div class="form-group">
+          <label for="{{ form.starts_at.id_for_label }}">Starts at</label>
+          {{ form.starts_at }}
+        </div>
+        <div class="form-group">
+          <label for="{{ form.ends_at.id_for_label }}">Ends at</label>
+          {{ form.ends_at }}
+        </div>
+      </div>
+      <div class="check-item" style="margin-bottom:14px;">
+        {{ form.is_active }}<label for="{{ form.is_active.id_for_label }}">Banner is active</label>
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn btn--primary">Save banner</button>
+        <a class="btn btn--outline" href="{% url 'dashboard:banners' %}">Cancel</a>
+      </div>
+    </section>
+
+    <section class="form-card">
+      <h2>Banner artwork</h2>
+      <div class="form-group">
+        <label for="{{ form.image.id_for_label }}">Background image</label>
+        {{ form.image }}
+        {% if form.instance.image %}<img class="image-preview" src="{{ form.instance.image.url }}" alt="">{% endif %}
+        <p class="form-help">Landscape image, ideally 1600×700. Leave empty for a gradient-only banner.</p>
+      </div>
+    </section>
+  </div>
+</form>
+{% endblock %}

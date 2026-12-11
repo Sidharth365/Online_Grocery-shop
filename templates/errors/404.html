@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Page not found · MATHA STORES{% endblock %}
+{% block content %}
+<section class="section error-page">
+  <div class="container error-inner">
+    <span class="error-code">404</span>
+    <h1>That aisle doesn't exist.</h1>
+    <p>The page you were looking for has moved or never made it to the shelf.</p>
+    <div class="error-actions">
+      <a class="btn btn--primary" href="{% url 'core:home' %}">Back to home</a>
+      <a class="btn btn--outline" href="{% url 'store:shop' %}">Browse products</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

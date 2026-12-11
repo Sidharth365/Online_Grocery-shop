@@ -1,0 +1,55 @@
+{% extends "dashboard/base.html" %}
+{% block title %}{{ title }} · MATHA STORES{% endblock %}
+{% block dash_title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="dash-page-head">
+  <div><h1>{{ title }}</h1><p>Categories appear in the header menu and homepage grid.</p></div>
+  <a class="btn btn--outline btn--sm" href="{% url 'dashboard:categories' %}">← Back</a>
+</div>
+
+<form method="post" enctype="multipart/form-data" class="dash-form" novalidate>
+  {% csrf_token %}
+  <div class="dash-grid detail-grid">
+    <section class="form-card">
+      <h2>Category details</h2>
+      <div class="form-group">
+        <label for="{{ form.name.id_for_label }}">Name *</label>
+        {{ form.name }}{% for e in form.name.errors %}<p class="form-error">{{ e }}</p>{% endfor %}
+      </div>
+      <div class="form-group">
+        <label for="{{ form.tagline.id_for_label }}">Short tagline</label>
+        {{ form.tagline }}
+        <p class="form-help">Shown on the homepage category card.</p>
+      </div>
+      <div class="form-group">
+        <label for="{{ form.description.id_for_label }}">Description</label>
+        {{ form.description }}
+      </div>
+      <div class="form-grid-2">
+        <div class="form-group">
+          <label for="{{ form.sort_order.id_for_label }}">Sort order</label>
+          {{ form.sort_order }}
+        </div>
+        <div class="form-group checkbox-row" style="align-items:flex-end;padding-bottom:14px;">
+          {{ form.is_active }}<label for="{{ form.is_active.id_for_label }}">Active</label>
+        </div>
+      </div>
+      <div class="form-actions" style="margin-top:10px;">
+        <button type="submit" class="btn btn--primary">Save category</button>
+        <a class="btn btn--outline" href="{% url 'dashboard:categories' %}">Cancel</a>
+      </div>
+    </section>
+
+    <section class="form-card">
+      <h2>Category image</h2>
+      <div class="form-group">
+        <label for="{{ form.image.id_for_label }}">Upload image</label>
+        {{ form.image }}
+        {% if form.instance.image %}<img class="image-preview" src="{{ form.instance.image.url }}" alt="">{% endif %}
+        <p class="form-help">A 4:3 landscape photo works best.</p>
+      </div>
+    </section>
+  </div>
+</form>
+{% endblock %}

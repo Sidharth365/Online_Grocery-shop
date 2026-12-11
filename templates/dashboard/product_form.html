@@ -1,0 +1,125 @@
+{% extends "dashboard/base.html" %}
+{% block title %}{{ title }} · MATHA STORES{% endblock %}
+{% block dash_title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="dash-page-head">
+  <div>
+    <h1>{{ title }}</h1>
+    <p>{% if product %}Update pricing, stock and visibility.{% else %}Add a new item to the shelves.{% endif %}</p>
+  </div>
+  <div class="dash-page-actions">
+    <a class="btn btn--outline btn--sm" href="{% url 'dashboard:products' %}">← Back to products</a>
+  </div>
+</div>
+
+<form method="post" enctype="multipart/form-data" class="dash-form" novalidate>
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="dash-note">{{ form.non_field_errors }}</div>{% endif %}
+
+  <div class="dash-grid detail-grid">
+    <div class="dash-grid">
+      <section class="form-card">
+        <h2>Product details</h2>
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="{{ form.name.id_for_label }}">Product name *</label>
+            {{ form.name }}{% for e in form.name.errors %}<p class="form-error">{{ e }}</p>{% endfor %}
+          </div>
+          <div class="form-group">
+            <label for="{{ form.category.id_for_label }}">Category *</label>
+            {{ form.category }}{% for e in form.category.errors %}<p class="form-error">{{ e }}</p>{% endfor %}
+          </div>
+          <div class="form-group">
+            <label for="{{ form.sku.id_for_label }}">SKU *</label>
+            {{ form.sku }}{% for e in form.sku.errors %}<p class="form-error">{{ e }}</p>{% endfor %}
+          </div>
+          <div class="form-group">
+            <label for="{{ form.brand.id_for_label }}">Brand</label>
+            {{ form.brand }}
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="{{ form.description.id_for_label }}">Description</label>
+          {{ form.description }}
+        </div>
+        <div class="form-group">
+          <label for="{{ form.unit.id_for_label }}">Pack size / unit *</label>
+          {{ form.unit }}
+          <p class="form-help">Examples: 1 kg, 500 g, 1 L, 6 pcs.</p>
+        </div>
+      </section>
+
+      <section class="form-card">
+        <h2>Pricing &amp; stock</h2>
+        <div class="form-grid-3">
+          <div class="form-group">
+            <label for="{{ form.price.id_for_label }}">Regular price (₹) *</label>
+            {{ form.price }}{% for e in form.price.errors %}<p class="form-error">{{ e }}</p>{% endfor %}
+          </div>
+          <div class="form-group">
+            <label for="{{ form.discount_price.id_for_label }}">Offer price (₹)</label>
+            {{ form.discount_price }}{% for e in form.discount_price.errors %}<p class="form-error">{{ e }}</p>{% endfor %}
+          </div>
+          <div class="form-group">
+            <label for="{{ form.stock.id_for_label }}">Stock quantity *</label>
+            {{ form.stock }}{% for e in form.stock.errors %}<p class="form-error">{{ e }}</p>{% endfor %}
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="{{ form.low_stock_threshold.id_for_label }}">Low stock threshold</label>
+          {{ form.low_stock_threshold }}
+          <p class="form-help">An alert is raised when stock reaches this number.</p>
+        </div>
+      </section>
+
+      <section class="form-card">
+        <h2>Visibility</h2>
+        <div class="check-grid">
+          <div class="check-item">{{ form.is_active }}<label for="{{ form.is_active.id_for_label }}">Visible in store</label></div>
+          <div class="check-item">{{ form.is_featured }}<label for="{{ form.is_featured.id_for_label }}">Featured on homepage</label></div>
+          <div class="check-item">{{ form.is_best_seller }}<label for="{{ form.is_best_seller.id_for_label }}">Mark as best seller</label></div>
+        </div>
+      </section>
+    </div>
+
+    <div class="dash-grid">
+      <section class="form-card">
+        <h2>Images</h2>
+        <div class="form-group">
+          <label for="{{ form.image.id_for_label }}">Main product image</label>
+          {{ form.image }}
+          {% if product.image %}<img class="image-preview" src="{{ product.image.url }}" alt="{{ product.name }}">{% endif %}
+          <p class="form-help">JPG, PNG or WebP. Square images look best.</p>
+        </div>
+        <div class="form-group">
+          <label for="gallery_images">Add gallery images</label>
+          <input type="file" id="gallery_images" name="gallery_images" accept="image/*" multiple>
+        </div>
+        {% if product.gallery.exists %}
+          <div class="gallery-strip">
+            {% for image in product.gallery.all %}
+              <div class="gallery-item">
+                <img src="{{ image.image.url }}" alt="{{ image.alt_text }}">
+                <form method="post" action="{% url 'dashboard:gallery_delete' image.pk %}">
+                  {% csrf_token %}
+                  <button type="submit" title="Remove image">×</button>
+                </form>
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      </section>
+
+      <section class="form-card">
+        <h2>Save</h2>
+        <p class="form-help" style="margin-bottom:14px;">Server-side validation checks prices and discount rules before saving.</p>
+        <div class="form-actions">
+          <button type="submit" class="btn btn--primary">{% if product %}Save changes{% else %}Create product{% endif %}</button>
+          <a class="btn btn--outline" href="{% url 'dashboard:products' %}">Cancel</a>
+        </div>
+      </section>
+    </div>
+  </div>
+</form>
+{% endblock %}

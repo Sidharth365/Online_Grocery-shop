@@ -1,0 +1,84 @@
+{% extends "dashboard/base.html" %}
+{% block title %}{{ title }} · MATHA STORES{% endblock %}
+{% block dash_title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="dash-page-head">
+  <div><h1>{{ title }}</h1><p>Coupons apply to the cart subtotal and are validated server-side.</p></div>
+  <a class="btn btn--outline btn--sm" href="{% url 'dashboard:coupons' %}">← Back</a>
+</div>
+
+<form method="post" class="dash-form" novalidate>
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="dash-note">{{ form.non_field_errors }}</div>{% endif %}
+  <div class="dash-grid detail-grid">
+    <section class="form-card">
+      <h2>Coupon details</h2>
+      <div class="form-grid-2">
+        <div class="form-group">
+          <label for="{{ form.code.id_for_label }}">Code *</label>
+          {{ form.code }}{% for e in form.code.errors %}<p class="form-error">{{ e }}</p>{% endfor %}
+        </div>
+        <div class="form-group">
+          <label for="{{ form.description.id_for_label }}">Description</label>
+          {{ form.description }}
+        </div>
+      </div>
+      <div class="form-grid-2">
+        <div class="form-group">
+          <label for="{{ form.discount_type.id_for_label }}">Discount type *</label>
+          {{ form.discount_type }}
+        </div>
+        <div class="form-group">
+          <label for="{{ form.value.id_for_label }}">Value *</label>
+          {{ form.value }}
+          <p class="form-help">Percentage (e.g. 10) or flat rupees (e.g. 50).</p>
+          {% for e in form.value.errors %}<p class="form-error">{{ e }}</p>{% endfor %}
+        </div>
+      </div>
+      <div class="form-grid-2">
+        <div class="form-group">
+          <label for="{{ form.min_order_value.id_for_label }}">Minimum order value (₹)</label>
+          {{ form.min_order_value }}
+        </div>
+        <div class="form-group">
+          <label for="{{ form.max_discount.id_for_label }}">Maximum discount cap (₹)</label>
+          {{ form.max_discount }}
+        </div>
+      </div>
+    </section>
+
+    <section class="form-card">
+      <h2>Validity &amp; limits</h2>
+      <div class="form-group">
+        <label for="{{ form.valid_from.id_for_label }}">Valid from *</label>
+        {{ form.valid_from }}
+        {% for e in form.valid_from.errors %}<p class="form-error">{{ e }}</p>{% endfor %}
+      </div>
+      <div class="form-group">
+        <label for="{{ form.valid_to.id_for_label }}">Expires on *</label>
+        {{ form.valid_to }}
+        {% for e in form.valid_to.errors %}<p class="form-error">{{ e }}</p>{% endfor %}
+      </div>
+      <div class="form-grid-2">
+        <div class="form-group">
+          <label for="{{ form.usage_limit.id_for_label }}">Total uses</label>
+          {{ form.usage_limit }}
+          <p class="form-help">Leave blank for unlimited.</p>
+        </div>
+        <div class="form-group">
+          <label for="{{ form.per_user_limit.id_for_label }}">Uses per customer</label>
+          {{ form.per_user_limit }}
+        </div>
+      </div>
+      <div class="check-item" style="margin-bottom:14px;">
+        {{ form.is_active }}<label for="{{ form.is_active.id_for_label }}">Coupon is active</label>
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn btn--primary">Save coupon</button>
+        <a class="btn btn--outline" href="{% url 'dashboard:coupons' %}">Cancel</a>
+      </div>
+    </section>
+  </div>
+</form>
+{% endblock %}

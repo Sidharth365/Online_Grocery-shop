@@ -1,0 +1,126 @@
+{% extends "dashboard/base.html" %}
+{% load store_extras %}
+{% block title %}Store settings · MATHA STORES{% endblock %}
+{% block dash_title %}Store settings{% endblock %}
+
+{% block content %}
+<div class="dash-page-head">
+  <div><h1>Store settings</h1><p>Delivery charges, payment methods and optional features — no code changes needed.</p></div>
+</div>
+
+<div class="dash-note dash-note--info">
+  Razorpay status:
+  {% if store_settings.online_payments_available %}
+    <strong>Connected.</strong> Online payments are offered at checkout and verified server-side.
+  {% else %}
+    <strong>Not configured.</strong> Add RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET to the server environment to enable online payments. Cash on Delivery works regardless.
+  {% endif %}
+</div>
+
+<form method="post" class="dash-form" novalidate>
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="dash-note">{{ form.non_field_errors }}</div>{% endif %}
+
+  <div class="dash-grid detail-grid">
+    <div class="dash-grid">
+      <section class="form-card">
+        <h2>Shop details</h2>
+        <div class="form-group">
+          <label for="{{ form.store_name.id_for_label }}">Store name</label>
+          {{ form.store_name }}
+        </div>
+        <div class="form-group">
+          <label for="{{ form.tagline.id_for_label }}">Tagline</label>
+          {{ form.tagline }}
+        </div>
+        <div class="form-group">
+          <label for="{{ form.address.id_for_label }}">Address</label>
+          {{ form.address }}
+        </div>
+        <div class="form-grid-2">
+          <div class="form-group"><label for="{{ form.phone.id_for_label }}">Phone</label>{{ form.phone }}</div>
+          <div class="form-group"><label for="{{ form.email.id_for_label }}">Email</label>{{ form.email }}</div>
+        </div>
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="{{ form.whatsapp_number.id_for_label }}">WhatsApp number</label>
+            {{ form.whatsapp_number }}
+            <p class="form-help">Country code + number, digits only.</p>
+            {% for e in form.whatsapp_number.errors %}<p class="form-error">{{ e }}</p>{% endfor %}
+          </div>
+          <div class="form-group"><label for="{{ form.opening_hours.id_for_label }}">Opening hours</label>{{ form.opening_hours }}</div>
+        </div>
+      </section>
+
+      <section class="form-card">
+        <h2>Delivery &amp; payments</h2>
+        <div class="form-grid-2">
+          <div class="form-group"><label for="{{ form.delivery_charge.id_for_label }}">Delivery charge (₹)</label>{{ form.delivery_charge }}</div>
+          <div class="form-group"><label for="{{ form.free_delivery_above.id_for_label }}">Free delivery above (₹)</label>{{ form.free_delivery_above }}</div>
+          <div class="form-group"><label for="{{ form.min_order_value.id_for_label }}">Minimum order (₹)</label>{{ form.min_order_value }}</div>
+          <div class="form-group"><label for="{{ form.cod_max_amount.id_for_label }}">COD limit (₹)</label>{{ form.cod_max_amount }}</div>
+        </div>
+        <div class="check-grid">
+          <div class="check-item">{{ form.cod_enabled }}<label for="{{ form.cod_enabled.id_for_label }}">Enable Cash on Delivery</label></div>
+          <div class="check-item">{{ form.online_payment_enabled }}<label for="{{ form.online_payment_enabled.id_for_label }}">Offer online payment</label></div>
+        </div>
+      </section>
+
+      <section class="form-card">
+        <h2>Counter UPI payments</h2>
+        <p class="form-help" style="margin:-6px 0 14px;">Used only by the in-store Counter Sale screen. Customers scan the QR with any UPI app; you confirm the payment once it arrives.</p>
+        <div class="form-group">
+          <label for="{{ form.upi_id.id_for_label }}">UPI ID / VPA</label>
+          {{ form.upi_id }}
+          <p class="form-help">Example: mathastores@okhdfcbank</p>
+        </div>
+        <div class="form-group">
+          <label for="{{ form.upi_payee_name.id_for_label }}">Payee name in the UPI app</label>
+          {{ form.upi_payee_name }}
+          <p class="form-help">Leave blank to use the store name.</p>
+        </div>
+      </section>
+    </div>
+
+    <div class="dash-grid">
+      <section class="form-card">
+        <h2>Optional features</h2>
+        <div class="check-grid">
+          <div class="check-item">{{ form.coupons_enabled }}<label for="{{ form.coupons_enabled.id_for_label }}">Coupons</label></div>
+          <div class="check-item">{{ form.loyalty_enabled }}<label for="{{ form.loyalty_enabled.id_for_label }}">Loyalty points</label></div>
+          <div class="check-item">{{ form.whatsapp_notifications_enabled }}<label for="{{ form.whatsapp_notifications_enabled.id_for_label }}">WhatsApp alerts</label></div>
+          <div class="check-item">{{ form.low_stock_alerts_enabled }}<label for="{{ form.low_stock_alerts_enabled.id_for_label }}">Low-stock alerts</label></div>
+        </div>
+        <div class="form-grid-2" style="margin-top:14px;">
+          <div class="form-group">
+            <label for="{{ form.loyalty_points_per_100.id_for_label }}">Points per ₹100</label>
+            {{ form.loyalty_points_per_100 }}
+          </div>
+          <div class="form-group">
+            <label for="{{ form.low_stock_threshold.id_for_label }}">Default low-stock threshold</label>
+            {{ form.low_stock_threshold }}
+          </div>
+        </div>
+      </section>
+
+      <section class="form-card">
+        <h2>Invoice</h2>
+        <div class="form-group">
+          <label for="{{ form.invoice_prefix.id_for_label }}">Invoice prefix</label>
+          {{ form.invoice_prefix }}
+          <p class="form-help">Used for order numbers, e.g. MS-20260101-4821.</p>
+        </div>
+        <div class="form-group">
+          <label for="{{ form.gstin.id_for_label }}">GSTIN (optional)</label>
+          {{ form.gstin }}
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn--primary">Save settings</button>
+          <a class="btn btn--outline" href="{% url 'dashboard:overview' %}">Cancel</a>
+        </div>
+        <p class="form-help" style="margin-top:12px;">Last updated {{ store.updated_at|date:"d M Y, g:i A" }}.</p>
+      </section>
+    </div>
+  </div>
+</form>
+{% endblock %}

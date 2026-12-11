@@ -1,0 +1,109 @@
+{% load static store_extras %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <title>Receipt {{ order.number }} · MATHA STORES</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/main.css' %}">
+  <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+  <link rel="stylesheet" href="{% static 'css/pos.css' %}?v=4">
+</head>
+<body class="receipt-body">
+<div class="receipt-wrap">
+  <div class="receipt-toolbar no-print">
+    <a class="btn btn--outline btn--sm" href="{% url 'dashboard:counter' %}">← New sale</a>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      {% if whatsapp_url %}
+        <a class="btn btn--outline btn--sm" href="{{ whatsapp_url }}" target="_blank" rel="noopener">WhatsApp bill</a>
+      {% endif %}
+      {% if order.payment_status != 'paid' %}
+        <form method="post" action="{% url 'dashboard:counter_mark_paid' order.number %}">
+          {% csrf_token %}
+          <button type="submit" class="btn btn--primary btn--sm">Payment received</button>
+        </form>
+      {% endif %}
+      <button type="button" class="btn btn--primary btn--sm" onclick="window.print()">Print receipt</button>
+    </div>
+  </div>
+
+  {% if messages %}
+    {% for message in messages %}
+      <div class="dash-note {% if message.tags == 'success' %}dash-note--info{% endif %} no-print">{{ message }}</div>
+    {% endfor %}
+  {% endif %}
+
+  <div class="receipt-paper">
+    <div class="receipt-head">
+      <div>
+        <h1>MATHA STORES</h1>
+        <p>{{ store.address }}<br>{{ store.phone }}</p>
+      </div>
+      <div class="receipt-meta">
+        <strong>{{ order.number }}</strong>
+        <span>{{ order.placed_at|date:"d M Y, g:i A" }}</span>
+        <span>Counter sale · {{ order.served_by.get_full_name|default:order.served_by.username|default:"Staff" }}</span>
+      </div>
+    </div>
+
+    <p class="receipt-customer">
+      Customer: <strong>{{ order.ship_full_name }}</strong>
+      {% if order.ship_phone %}<br>Phone: {{ order.ship_phone }}{% endif %}
+    </p>
+
+    <table class="receipt-table">
+      <thead><tr><th>Item</th><th>Qty</th><th>Rate</th><th>Amount</th></tr></thead>
+      <tbody>
+        {% for item in order.items.all %}
+          <tr>
+            <td>{{ item.product_name }}{% if item.unit %}<br><small>{{ item.unit }}</small>{% endif %}</td>
+            <td>{{ item.quantity }}</td>
+            <td>₹{{ item.unit_price|inr }}</td>
+            <td>₹{{ item.line_total|inr }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <div class="receipt-totals">
+      <div><span>Items</span><span>{{ order.total_quantity }}</span></div>
+      <div><span>Subtotal</span><span>₹{{ order.subtotal|inr }}</span></div>
+      {% if order.discount %}
+        <div class="receipt-discount"><span>Discount</span><span>− ₹{{ order.discount|inr }}</span></div>
+      {% endif %}
+      <div class="grand"><span>Total</span><span>₹{{ order.total|inr }}</span></div>
+    </div>
+
+    <div class="receipt-payment">
+      <span class="status-badge status-badge--{{ order.payment_status }}">{{ order.get_payment_status_display }}</span>
+      <span>{{ order.get_payment_method_display }}</span>
+    </div>
+
+    {% if qr %}
+      <div class="receipt-qr">
+        <h3>Scan to pay ₹{{ order.total|inr }}</h3>
+        <img src="{{ qr }}" alt="UPI QR for ₹{{ order.total }}">
+        <p>GPay · PhonePe · Paytm · any UPI app</p>
+        <p class="muted">Ask the shopkeeper to confirm once payment is received.</p>
+      </div>
+    {% endif %}
+
+    <div class="receipt-foot">
+      <p>Thank you for shopping at MATHA STORES.</p>
+      <p>Goods once sold are only exchangeable as per shop policy.</p>
+      {% if store.gstin %}<p>GSTIN: {{ store.gstin }}</p>{% endif %}
+    </div>
+  </div>
+</div>
+{% if auto_print %}
+  <script>
+    window.addEventListener("load", function () {
+      setTimeout(function () { window.print(); }, 400);
+    });
+  </script>
+{% endif %}
+</body>
+</html>

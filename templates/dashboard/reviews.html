@@ -1,0 +1,36 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Reviews · MATHA STORES{% endblock %}
+{% block dash_title %}Product reviews{% endblock %}
+
+{% block content %}
+<div class="dash-page-head">
+  <div><h1>Reviews</h1><p>Approve or hide reviews shown on product pages.</p></div>
+</div>
+
+<div class="dash-card">
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead><tr><th>Product</th><th>Customer</th><th>Rating</th><th>Review</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+        {% for review in reviews %}
+          <tr>
+            <td><a href="{{ review.product.get_absolute_url }}" target="_blank" rel="noopener">{{ review.product.name }}</a></td>
+            <td>{{ review.user.first_name|default:review.user.username }}<br><small class="muted">{{ review.created_at|date:"d M Y" }}</small></td>
+            <td>{{ review.rating }}/5</td>
+            <td><span style="display:block;max-width:34ch;">{{ review.comment|truncatechars:90 }}</span></td>
+            <td><span class="status-inline {% if review.is_approved %}on{% else %}off{% endif %}">{% if review.is_approved %}Visible{% else %}Hidden{% endif %}</span></td>
+            <td class="row-actions">
+              <form method="post" action="{% url 'dashboard:review_toggle' review.pk %}">
+                {% csrf_token %}
+                <button type="submit">{% if review.is_approved %}Hide{% else %}Approve{% endif %}</button>
+              </form>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="6" class="dash-empty">No reviews yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

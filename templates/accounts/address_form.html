@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} · MATHA STORES{% endblock %}
+{% block content %}
+<section class="container account-layout">
+  {% include "accounts/_nav.html" %}
+  <div class="account-content">
+    <div class="panel">
+      <h1 class="panel-title">{{ title }}</h1>
+      <form method="post" class="stack-form" novalidate>
+        {% csrf_token %}
+        {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+        {% if form.non_field_errors %}<div class="form-error">{{ form.non_field_errors }}</div>{% endif %}
+        <div class="form-row">
+          <div class="form-group">
+            <label for="{{ form.full_name.id_for_label }}">Full name *</label>
+            {{ form.full_name }}
+            {% for error in form.full_name.errors %}<p class="form-error">{{ error }}</p>{% endfor %}
+          </div>
+          <div class="form-group">
+            <label for="{{ form.phone.id_for_label }}">Contact number *</label>
+            {{ form.phone }}
+            {% for error in form.phone.errors %}<p class="form-error">{{ error }}</p>{% endfor %}
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="{{ form.line1.id_for_label }}">House / building, street *</label>
+          {{ form.line1 }}
+          {% for error in form.line1.errors %}<p class="form-error">{{ error }}</p>{% endfor %}
+        </div>
+        <div class="form-group">
+          <label for="{{ form.line2.id_for_label }}">Area / landmark</label>
+          {{ form.line2 }}
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="{{ form.city.id_for_label }}">City / village *</label>
+            {{ form.city }}
+            {% for error in form.city.errors %}<p class="form-error">{{ error }}</p>{% endfor %}
+          </div>
+          <div class="form-group">
+            <label for="{{ form.district.id_for_label }}">District *</label>
+            {{ form.district }}
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="{{ form.state.id_for_label }}">State *</label>
+            {{ form.state }}
+          </div>
+          <div class="form-group">
+            <label for="{{ form.pincode.id_for_label }}">PIN code *</label>
+            {{ form.pincode }}
+            {% for error in form.pincode.errors %}<p class="form-error">{{ error }}</p>{% endfor %}
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="{{ form.label.id_for_label }}">Address type</label>
+            {{ form.label }}
+          </div>
+          <div class="form-group checkbox-row" style="align-items:flex-end;padding-bottom:12px;">
+            {{ form.is_default }}
+            <label for="{{ form.is_default.id_for_label }}">Make this my default address</label>
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button type="submit" class="btn btn--primary">Save address</button>
+          <a class="btn btn--outline" href="{% url 'accounts:addresses' %}">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

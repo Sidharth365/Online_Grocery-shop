@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% load static store_extras %}
+
+{% block title %}Our story · MATHA STORES{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <span class="eyebrow">Since the neighbourhood needed it</span>
+    <h1 class="page-title">A mini supermarket with a long memory for regulars.</h1>
+    <p class="page-lead">MATHA STORES is run by Daiz Mathew in Aruvikuzhy, near the waterfalls at Pallikathodu, Kottayam. We stock the everyday things a home actually runs on — and now we bring them to your door.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container two-col">
+    <div class="prose">
+      <h2>The shop behind the website</h2>
+      <p>For years, neighbours have walked in for a packet of biscuits, a kilo of onions, a bottle of coconut oil or a last-minute toothpaste. That is still the heart of MATHA STORES. This online store is the same shop, with a longer shelf and a delivery route.</p>
+      <p>We keep the range practical: fresh vegetables and fruits, bakery and biscuits, snacks, beverages, personal care, household cleaning and the grocery staples that fill a Kerala pantry. If you cannot find something, message us — we will try to stock it.</p>
+      <h2>How we keep it honest</h2>
+      <ul class="prose-list">
+        <li><strong>Real stock counts.</strong> When an order is packed, stock is reduced automatically. If something runs out, you will see it.</li>
+        <li><strong>Local pricing.</strong> Prices are set in the shop, not by an algorithm, and offers are decided by the shopkeeper.</li>
+        <li><strong>Payments that are verified.</strong> Online payments go through Razorpay and are confirmed on our server. Cash on Delivery is always available within the local route.</li>
+      </ul>
+      <h2>Where to find us</h2>
+      <p>{{ store.address }}<br>Open {{ store.opening_hours }}<br>{{ store.phone }} · {{ store.email }}</p>
+    </div>
+    <aside class="about-aside">
+      <div class="panel">
+        <h3>Store details</h3>
+        <dl class="detail-list">
+          <div><dt>Owner</dt><dd>Daiz Mathew</dd></div>
+          <div><dt>Type</dt><dd>Mini supermarket</dd></div>
+          <div><dt>Location</dt><dd>Aruvikuzhy, Pallikathodu, Kottayam</dd></div>
+          <div><dt>Delivery</dt><dd>Local routes; free above ₹{{ store.free_delivery_above|inr }}</dd></div>
+          <div><dt>Payments</dt><dd>Cash on Delivery, UPI &amp; cards</dd></div>
+        </dl>
+        <a class="btn btn--primary btn--block" href="https://wa.me/{{ store.whatsapp_number }}" target="_blank" rel="noopener">Message the shop</a>
+      </div>
+    </aside>
+  </div>
+</section>
+{% endblock %}

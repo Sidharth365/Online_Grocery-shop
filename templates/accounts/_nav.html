@@ -1,0 +1,11 @@
+{% with url_name=request.resolver_match.url_name %}
+<nav class="account-nav" aria-label="Account">
+  <a href="{% url 'accounts:profile' %}" class="{% if url_name == 'profile' %}is-active{% endif %}">Profile</a>
+  <a href="{% url 'orders:list' %}" class="{% if url_name == 'list' or url_name == 'detail' %}is-active{% endif %}">My orders</a>
+  <a href="{% url 'accounts:addresses' %}" class="{% if url_name == 'addresses' or url_name == 'address_create' or url_name == 'address_edit' %}is-active{% endif %}">Addresses</a>
+  <a href="{% url 'store:wishlist' %}">Wishlist</a>
+  <a href="{% url 'accounts:notifications' %}" class="{% if url_name == 'notifications' %}is-active{% endif %}">Notifications</a>
+  <a href="{% url 'accounts:password_change' %}" class="{% if url_name == 'password_change' %}is-active{% endif %}">Password</a>
+  {% if is_shopkeeper %}<a href="{% url 'dashboard:overview' %}">Shopkeeper dashboard</a>{% endif %}
+</nav>
+{% endwith %}

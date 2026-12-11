@@ -1,0 +1,188 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <title>Counter sale · MATHA STORES</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/main.css' %}">
+  <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+  <link rel="stylesheet" href="{% static 'css/pos.css' %}?v=4">
+  <link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
+</head>
+<body class="pos-body">
+<header class="pos-top">
+  <div class="pos-brand">
+    <span class="brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 48 48" width="34" height="34" fill="none">
+        <rect x="2" y="2" width="44" height="44" rx="14" fill="#f7e7b0"/>
+        <path d="M22 37c-6.5-3.6-10-8-10-13.3C12 18.4 15.6 15 20 15c1.5 0 3 .5 4 1.5.9-1 2.4-1.5 4-1.5 4.4 0 8 3.4 8 8.7 0 8.6-3.5 13-10 16.6" stroke="#0b3a24" stroke-width="2.4" stroke-linecap="round"/>
+      </svg>
+    </span>
+    <div>
+      <strong>MATHA STORES</strong>
+      <span>Counter sale · {{ store.store_name }}</span>
+    </div>
+  </div>
+  <div class="pos-top-meta">
+    <span class="pos-today" id="pos-today" title="Counter bills saved today">
+      Today: <strong>{{ today_bills }}</strong> bill{{ today_bills|pluralize }} · ₹{{ today_total|floatformat:2 }}
+    </span>
+    <span id="pos-clock">{% now "H:i" %}</span>
+  </div>
+  <div class="pos-top-actions">
+    <a href="{% url 'dashboard:overview' %}">Dashboard</a>
+    <a href="{% url 'dashboard:orders' %}">Orders</a>
+    <form method="post" action="{% url 'accounts:logout' %}">
+      {% csrf_token %}
+      <button type="submit">Sign out</button>
+    </form>
+  </div>
+</header>
+
+<main class="pos-shell">
+  <section class="pos-catalog" aria-label="Products">
+    <div class="pos-search-row">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input type="search" id="pos-search" placeholder="Search product, brand or scan SKU…" autocomplete="off" autofocus aria-label="Search products">
+      <span class="pos-count" id="pos-count">Loading…</span>
+    </div>
+
+    <div class="pos-cat-row" id="pos-cats">
+      <button type="button" class="pos-cat is-active" data-category="">All products</button>
+      {% for category in categories %}
+        <button type="button" class="pos-cat" data-category="{{ category.slug }}">{{ category.name }}</button>
+      {% endfor %}
+    </div>
+
+    <div class="pos-quick" id="pos-quick">
+      <span class="pos-quick-label">Quick picks</span>
+      <div class="pos-quick-list" id="pos-quick-list"><span class="pos-quick-loading">Loading…</span></div>
+    </div>
+
+    <div class="pos-grid" id="pos-grid" aria-live="polite"></div>
+    <p class="pos-empty" id="pos-empty" hidden>No products match this search.</p>
+  </section>
+
+  <aside class="pos-cart" id="pos-cart" aria-label="Current sale">
+    <div class="pos-cart-head" id="pos-cart-head">
+      <div class="pos-cart-title">
+        <h1>Current sale</h1>
+        <span id="pos-cart-sub">0 items</span>
+      </div>
+      <div class="pos-cart-summary">
+        <strong id="pos-head-total">₹0.00</strong>
+        <button type="button" class="pos-sheet-toggle" id="pos-sheet-toggle" aria-expanded="true" aria-label="Show or hide the bill">⌄</button>
+      </div>
+    </div>
+
+    <div class="pos-cart-body">
+      <div class="pos-lines" id="pos-lines">
+        <div class="pos-cart-empty">
+          <span>🧺</span>
+          <p>Tap a product to start the bill.</p>
+        </div>
+      </div>
+
+      <div class="pos-customer">
+        <input type="text" id="pos-name" placeholder="Customer name (optional)" maxlength="120" aria-label="Customer name">
+        <input type="tel" id="pos-phone" placeholder="Phone (optional)" inputmode="numeric" maxlength="15" aria-label="Customer phone">
+        <p class="pos-customer-hint" id="pos-customer-hint" hidden></p>
+      </div>
+
+      <div class="pos-total-row">
+        <div class="pos-total-label">
+          <span>Total</span>
+          <button type="button" class="pos-disc-toggle" id="pos-disc-toggle" aria-expanded="false" aria-controls="pos-discount">+ Discount</button>
+        </div>
+        <div class="pos-total-values">
+          <small id="pos-subtotal" hidden></small>
+          <strong id="pos-total">₹0.00</strong>
+        </div>
+      </div>
+
+      <div class="pos-discount" id="pos-discount" hidden>
+        <div class="pos-discount-head">
+          <label for="pos-discount-input">Discount on this bill</label>
+          <button type="button" id="pos-discount-clear">Clear</button>
+        </div>
+        <input type="number" id="pos-discount-input" inputmode="decimal" min="0" step="0.01" placeholder="₹ 0.00" aria-label="Discount amount">
+        <div class="pos-discount-chips">
+          <button type="button" data-discount-pct="5">5%</button>
+          <button type="button" data-discount-pct="10">10%</button>
+          <button type="button" data-discount-flat="10">₹10</button>
+          <button type="button" data-discount-flat="20">₹20</button>
+          <button type="button" data-discount-flat="50">₹50</button>
+        </div>
+      </div>
+
+      <div class="pos-pay" role="group" aria-label="Payment method">
+        <button type="button" class="is-active" data-pay="cash">💵 Cash</button>
+        <button type="button" data-pay="upi" {% if not upi_configured %}disabled{% endif %}>📱 UPI QR</button>
+      </div>
+
+      <div class="pos-cash" id="pos-cash">
+        <label for="pos-tendered">Cash received</label>
+        <div class="pos-cash-row">
+          <input type="number" id="pos-tendered" inputmode="decimal" step="0.01" min="0" placeholder="Exact amount" aria-label="Cash received">
+          <span class="pos-change" id="pos-change">Change ₹0.00</span>
+        </div>
+        <div class="pos-cash-chips" id="pos-cash-chips"></div>
+      </div>
+
+      <p class="pos-note" id="pos-note">
+        {% if upi_configured %}
+          UPI QR is generated for the exact total. Confirm once the payment reaches the shop account.
+        {% else %}
+          UPI needs a UPI ID in <a href="{% url 'dashboard:settings' %}">Store settings</a>. Cash works now.
+        {% endif %}
+      </p>
+
+      <div class="pos-tools">
+        <button type="button" class="pos-tool" id="pos-hold">Hold bill</button>
+        <button type="button" class="pos-tool" id="pos-held-btn">Held bills <span class="pos-tool-badge" id="pos-held-count">0</span></button>
+        <button type="button" class="pos-tool pos-tool--danger" id="pos-clear">Clear</button>
+      </div>
+
+      <button type="button" class="pos-complete" id="pos-complete" disabled>Complete sale</button>
+      <p class="pos-error" id="pos-error" role="alert"></p>
+    </div>
+  </aside>
+</main>
+
+<div class="pos-modal" id="pos-modal" hidden>
+  <div class="pos-modal-card" role="dialog" aria-modal="true" aria-labelledby="pos-modal-title">
+    <div class="pos-tick" id="pos-tick">✓</div>
+    <h2 id="pos-modal-title">Sale complete</h2>
+    <p class="pos-modal-sub" id="pos-modal-sub"></p>
+    <p class="pos-change-line" id="pos-change-line" hidden></p>
+    <div class="pos-qr-wrap" id="pos-qr-wrap" hidden>
+      <img id="pos-qr" alt="UPI payment QR code">
+      <p>Ask the customer to scan with any UPI app.<br>Confirm the payment in the receipt when it arrives.</p>
+    </div>
+    <div class="pos-modal-actions">
+      <a class="btn btn--outline" id="pos-receipt-link" href="#" target="_blank" rel="noopener">Open receipt</a>
+      <a class="btn btn--outline" id="pos-print-link" href="#" target="_blank" rel="noopener">Print</a>
+      <button type="button" class="btn btn--primary" id="pos-new-sale">New sale</button>
+    </div>
+  </div>
+</div>
+
+<div class="pos-modal" id="pos-held-modal" hidden>
+  <div class="pos-modal-card pos-held-card" role="dialog" aria-modal="true" aria-labelledby="pos-held-title">
+    <h2 id="pos-held-title">Held bills</h2>
+    <p class="pos-modal-sub">Park a bill while a customer picks something else, then resume it here.</p>
+    <div class="pos-held-list" id="pos-held-list"></div>
+    <div class="pos-modal-actions">
+      <button type="button" class="btn btn--primary" id="pos-held-close">Close</button>
+    </div>
+  </div>
+</div>
+
+  <script src="{% static 'js/counter.js' %}?v=4" defer></script>
+</body>
+</html>

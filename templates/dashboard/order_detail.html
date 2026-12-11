@@ -1,0 +1,127 @@
+{% extends "dashboard/base.html" %}
+{% load store_extras %}
+{% block title %}Order {{ order.number }} · MATHA STORES{% endblock %}
+{% block dash_title %}Order {{ order.number }}{% endblock %}
+
+{% block content %}
+<div class="dash-page-head">
+  <div>
+    <h1>{{ order.number }}</h1>
+    <p>{{ order.get_channel_display }} · {{ order.placed_at|date:"d M Y, g:i A" }}{% if order.channel == 'counter' %} · served by {{ order.served_by.get_full_name|default:order.served_by.username|default:"staff" }}{% else %} · {{ order.user.display_name }}{% endif %}</p>
+  </div>
+  <div class="dash-page-actions">
+    <span class="status-badge status-badge--{{ order.status }}">{{ order.get_status_display }}</span>
+    <a class="btn btn--outline btn--sm" href="{% url 'orders:invoice' order.number %}" target="_blank" rel="noopener">Invoice</a>
+    <a class="btn btn--outline btn--sm" href="{% url 'dashboard:orders' %}">← All orders</a>
+  </div>
+</div>
+
+<div class="dash-grid detail-grid">
+  <div class="dash-grid">
+    <section class="dash-card">
+      <div class="dash-card-head"><h2>Items</h2><span class="muted" style="font-size:.8rem;">{{ order.total_quantity }} unit{{ order.total_quantity|pluralize }}</span></div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Product</th><th>Unit price</th><th>Qty</th><th>Total</th></tr></thead>
+          <tbody>
+            {% for item in order.items.all %}
+              <tr>
+                <td>
+                  <div class="cell-product">
+                    {% if item.product.image %}<img src="{{ item.product.image.url }}" alt="">{% else %}<span class="media-fallback">{{ item.product_name|slice:":1" }}</span>{% endif %}
+                    <div><strong>{{ item.product_name }}</strong><small>{{ item.unit }}</small></div>
+                  </div>
+                </td>
+                <td>₹{{ item.unit_price|inr }}</td>
+                <td>{{ item.quantity }}</td>
+                <td>₹{{ item.line_total|inr }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <div class="order-totals">
+        <div><span>Subtotal</span><span>₹{{ order.subtotal|inr }}</span></div>
+        {% if order.discount %}<div><span>Discount{% if order.coupon %} ({{ order.coupon.code }}){% endif %}</span><span>− ₹{{ order.discount|inr }}</span></div>{% endif %}
+        <div><span>Delivery</span><span>₹{{ order.delivery_charge|inr }}</span></div>
+        <div class="grand"><span>Total</span><span>₹{{ order.total|inr }}</span></div>
+      </div>
+    </section>
+
+    <section class="dash-card">
+      <div class="dash-card-head"><h2>Status history</h2></div>
+      {% for entry in order.history.all %}
+        <div class="list-row">
+          <span class="status-badge status-badge--{{ entry.status }}">{{ entry.get_status_display }}</span>
+          <div class="meta">{{ entry.created_at|date:"d M Y, g:i A" }}{% if entry.note %} · {{ entry.note }}{% endif %}</div>
+        </div>
+      {% empty %}
+        <p class="dash-empty">No history yet.</p>
+      {% endfor %}
+    </section>
+  </div>
+
+  <div class="dash-grid">
+    <section class="form-card">
+      <h2>Update order status</h2>
+      <form method="post" class="dash-form">
+        {% csrf_token %}
+        <div class="form-group">
+          <label for="{{ form.status.id_for_label }}">New status</label>
+          {{ form.status }}
+        </div>
+        <div class="form-group">
+          <label for="{{ form.note.id_for_label }}">Note for the customer</label>
+          {{ form.note }}
+        </div>
+        <button type="submit" class="btn btn--primary">Save status</button>
+        <p class="form-help">Cancelling or rejecting an order restores its stock automatically.</p>
+      </form>
+    </section>
+
+    <section class="form-card">
+      <h2>Payment</h2>
+      <p style="font-size:.84rem;margin-bottom:12px;">
+        {{ order.get_payment_method_display }} ·
+        <span class="status-badge status-badge--{{ order.payment_status }}">{{ order.get_payment_status_display }}</span>
+      </p>
+      <form method="post" action="{% url 'dashboard:order_payment_status' order.number %}" class="dash-form">
+        {% csrf_token %}
+        <div class="form-group">
+          <label for="payment_status">Payment status</label>
+          <select id="payment_status" name="payment_status">
+            {% for value, label in order.PaymentStatus.choices %}
+              <option value="{{ value }}" {% if order.payment_status == value %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <button type="submit" class="btn btn--outline btn--sm">Update payment</button>
+      </form>
+      {% if order.payments.all %}
+        <div style="margin-top:14px;">
+          {% for payment in order.payments.all %}
+            <div class="list-row">
+              <div class="meta">{{ payment.provider|upper }}<br>{{ payment.provider_payment_id|default:payment.provider_order_id|truncatechars:22 }}</div>
+              <span class="value">{{ payment.get_status_display }}</span>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    </section>
+
+    <section class="form-card">
+      <h2>Customer &amp; delivery</h2>
+      <p style="font-size:.86rem;">
+        <strong>{{ order.ship_full_name }}</strong><br>
+        {{ order.ship_address }}<br>
+        {{ order.ship_phone }}<br>
+        {{ order.user.email }}
+      </p>
+      {% if order.customer_note %}
+        <div class="dash-note" style="margin-top:10px;">Note: {{ order.customer_note }}</div>
+      {% endif %}
+      <a class="btn btn--outline btn--sm" href="{% url 'dashboard:customer_detail' order.user.pk %}">Customer profile</a>
+    </section>
+  </div>
+</div>
+{% endblock %}

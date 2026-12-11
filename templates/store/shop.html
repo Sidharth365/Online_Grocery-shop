@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% load store_extras %}
+{% block title %}{{ heading }} · MATHA STORES{% endblock %}
+{% block content %}
+<div class="container">
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="{% url 'core:home' %}">Home</a><span class="sep">/</span>
+    <a href="{% url 'store:shop' %}">Shop</a>
+    {% if active_category %}<span class="sep">/</span><span>{{ active_category.name }}</span>{% endif %}
+  </nav>
+
+  <div class="shop-head">
+    <div>
+      <h1>{{ heading }}</h1>
+      <p>{{ active_category.description|default:"Everyday groceries, fresh produce and household essentials from our Aruvikuzhy shelves." }}</p>
+    </div>
+    {% if active_category.image %}
+      <span class="chip">{{ active_category.product_count }} live products</span>
+    {% endif %}
+  </div>
+
+  <div class="shop-layout">
+    <aside class="filters">
+      <form method="get" action="{% if active_category %}{{ active_category.get_absolute_url }}{% else %}{% url 'store:shop' %}{% endif %}">
+        {% if filters.q %}<input type="hidden" name="q" value="{{ filters.q }}">{% endif %}
+        <div class="filter-card">
+          <p class="filter-title">Categories</p>
+          <div class="filter-links">
+            <a href="{% url 'store:shop' %}" class="{% if not active_category %}is-active{% endif %}">All products <span class="count">{{ nav_categories|length }}</span></a>
+            {% for category in categories %}
+              <a href="{{ category.get_absolute_url }}" class="{% if active_category.id == category.id %}is-active{% endif %}">
+                {{ category.name }} <span class="count">{{ category.product_count }}</span>
+              </a>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div class="filter-card">
+          <p class="filter-title">Price range</p>
+          <div class="price-range">
+            <div>
+              <label for="min_price">Min ₹</label>
+              <input id="min_price" type="number" name="min_price" min="0" step="1" value="{{ filters.min_price }}" placeholder="0">
+            </div>
+            <div>
+              <label for="max_price">Max ₹</label>
+              <input id="max_price" type="number" name="max_price" min="0" step="1" value="{{ filters.max_price }}" placeholder="1000">
+            </div>
+          </div>
+          <div class="filter-group" style="margin-top:14px;">
+            <label for="availability">Availability</label>
+            <select id="availability" name="availability">
+              <option value="">All items</option>
+              <option value="in_stock" {% if filters.availability == 'in_stock' %}selected{% endif %}>In stock only</option>
+            </select>
+          </div>
+          <div class="filter-actions">
+            <button type="submit" class="btn btn--primary btn--sm">Apply</button>
+            <a class="btn btn--outline btn--sm" href="{% if active_category %}{{ active_category.get_absolute_url }}{% else %}{% url 'store:shop' %}{% endif %}">Reset</a>
+          </div>
+        </div>
+      </form>
+    </aside>
+
+    <div>
+      <div class="catalog-head">
+        <p class="result-count"><strong>{{ products|length }}</strong> product{{ products|length|pluralize }}{% if filters.q %} for “{{ filters.q }}”{% endif %}</p>
+        <form method="get" class="sort-form">
+          {% if filters.q %}<input type="hidden" name="q" value="{{ filters.q }}">{% endif %}
+          {% if active_category %}<input type="hidden" name="category" value="{{ active_category.slug }}">{% endif %}
+          {% if filters.min_price %}<input type="hidden" name="min_price" value="{{ filters.min_price }}">{% endif %}
+          {% if filters.max_price %}<input type="hidden" name="max_price" value="{{ filters.max_price }}">{% endif %}
+          {% if filters.availability %}<input type="hidden" name="availability" value="{{ filters.availability }}">{% endif %}
+          <label for="sort">Sort by</label>
+          <select id="sort" name="sort" onchange="this.form.submit()">
+            <option value="popular" {% if filters.sort == 'popular' %}selected{% endif %}>Popularity</option>
+            <option value="newest" {% if filters.sort == 'newest' %}selected{% endif %}>Newest</option>
+            <option value="price_low" {% if filters.sort == 'price_low' %}selected{% endif %}>Price: low to high</option>
+            <option value="price_high" {% if filters.sort == 'price_high' %}selected{% endif %}>Price: high to low</option>
+            <option value="discount" {% if filters.sort == 'discount' %}selected{% endif %}>Biggest savings</option>
+            <option value="name" {% if filters.sort == 'name' %}selected{% endif %}>Name A–Z</option>
+          </select>
+        </form>
+      </div>
+
+      {% if filters.q or filters.min_price or filters.max_price or filters.availability %}
+        <div class="active-filters">
+          {% if filters.q %}<span class="chip">“{{ filters.q }}” <a href="?">×</a></span>{% endif %}
+          {% if filters.min_price %}<span class="chip">Min ₹{{ filters.min_price }}</span>{% endif %}
+          {% if filters.max_price %}<span class="chip">Max ₹{{ filters.max_price }}</span>{% endif %}
+          {% if filters.availability %}<span class="chip">In stock</span>{% endif %}
+        </div>
+      {% endif %}
+
+      <div class="product-grid catalog-grid">
+        {% for product in products %}
+          {% include "partials/product_card.html" with product=product %}
+        {% empty %}
+          <div class="empty-state" style="grid-column:1/-1;">
+            <div class="empty-illustration">🧺</div>
+            <h2>Nothing on this shelf yet</h2>
+            <p>Try a different category or search term. New stock arrives every morning.</p>
+            <div class="empty-actions">
+              <a class="btn btn--primary" href="{% url 'store:shop' %}">Browse all products</a>
+              <a class="btn btn--outline" href="{% url 'core:contact' %}">Request a product</a>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

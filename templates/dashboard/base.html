@@ -1,0 +1,118 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <title>{% block title %}Dashboard · MATHA STORES{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/main.css' %}">
+  <link rel="stylesheet" href="{% static 'css/shop.css' %}">
+  <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+  <link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
+</head>
+<body class="dash-body">
+{% with url_name=request.resolver_match.url_name %}
+<div class="dash-shell">
+  <div class="dash-sidebar-overlay" data-sidebar-overlay></div>
+  <aside class="dash-sidebar" data-sidebar>
+    <div class="dash-brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 48 48" width="38" height="38" fill="none">
+          <rect x="2" y="2" width="44" height="44" rx="14" fill="#f7e7b0"/>
+          <path d="M24 37c-6.5-3.6-10-8-10-13.3C14 18.4 17.6 15 22 15c1.5 0 3 .5 4 1.5.9-1 2.4-1.5 4-1.5 4.4 0 8 3.4 8 8.7C38 29 34.5 33.4 28 37" stroke="#0b3a24" stroke-width="2.4" stroke-linecap="round" transform="translate(-2)"/>
+        </svg>
+      </span>
+      <span class="brand-text brand-text--light"><strong>MATHA</strong><span>STORES</span><small>Shopkeeper</small></span>
+    </div>
+
+    <nav class="dash-nav" aria-label="Dashboard">
+      <span class="dash-nav-group">Overview</span>
+      <a href="{% url 'dashboard:overview' %}" class="{% if url_name == 'overview' %}is-active{% endif %}">📊 Dashboard</a>
+      <a href="{% url 'dashboard:orders' %}" class="{% if url_name == 'orders' or url_name == 'order_detail' %}is-active{% endif %}">🧾 Orders</a>
+      <a href="{% url 'dashboard:counter' %}" class="{% if url_name == 'counter' %}is-active{% endif %}">🏪 Counter sale</a>
+
+      <span class="dash-nav-group">Catalogue</span>
+      <a href="{% url 'dashboard:products' %}" class="{% if url_name == 'products' or url_name == 'product_create' or url_name == 'product_edit' %}is-active{% endif %}">🛒 Products</a>
+      <a href="{% url 'dashboard:categories' %}" class="{% if url_name == 'categories' or url_name == 'category_create' or url_name == 'category_edit' %}is-active{% endif %}">🗂️ Categories</a>
+      <a href="{% url 'dashboard:inventory' %}" class="{% if url_name == 'inventory' %}is-active{% endif %}">📦 Inventory</a>
+
+      <span class="dash-nav-group">Marketing</span>
+      <a href="{% url 'dashboard:coupons' %}" class="{% if url_name == 'coupons' or url_name == 'coupon_create' or url_name == 'coupon_edit' %}is-active{% endif %}">🏷️ Coupons</a>
+      <a href="{% url 'dashboard:banners' %}" class="{% if url_name == 'banners' or url_name == 'banner_create' or url_name == 'banner_edit' %}is-active{% endif %}">🖼️ Banners</a>
+      <a href="{% url 'dashboard:reviews' %}" class="{% if url_name == 'reviews' %}is-active{% endif %}">⭐ Reviews</a>
+
+      <span class="dash-nav-group">People &amp; insights</span>
+      <a href="{% url 'dashboard:customers' %}" class="{% if url_name == 'customers' or url_name == 'customer_detail' %}is-active{% endif %}">👥 Customers</a>
+      <a href="{% url 'dashboard:reports' %}" class="{% if url_name == 'reports' %}is-active{% endif %}">📈 Reports</a>
+      <a href="{% url 'dashboard:messages' %}" class="{% if url_name == 'messages' %}is-active{% endif %}">
+        ✉️ Messages {% if open_messages %}<span class="nav-count">{{ open_messages }}</span>{% endif %}
+      </a>
+      <a href="{% url 'dashboard:notifications' %}" class="{% if url_name == 'notifications' %}is-active{% endif %}">🔔 Notifications</a>
+      <a href="{% url 'dashboard:settings' %}" class="{% if url_name == 'settings' %}is-active{% endif %}">⚙️ Store settings</a>
+    </nav>
+
+    <div class="dash-sidebar-foot">
+      <div class="dash-user">
+        <span class="avatar-initial">{{ user.first_name|default:user.username|slice:":1"|upper }}</span>
+        <div>
+          <strong>{{ user.get_full_name|default:user.username }}</strong>
+          <small>Shopkeeper</small>
+        </div>
+      </div>
+      <a href="{% url 'core:home' %}">← Back to storefront</a>
+      <form method="post" action="{% url 'accounts:logout' %}">
+        {% csrf_token %}
+        <button type="submit" style="background:none;border:0;color:rgba(255,255,255,.6);font-size:.8rem;padding:6px 10px;">Sign out</button>
+      </form>
+    </div>
+  </aside>
+
+  <div class="dash-main">
+    <header class="dash-topbar">
+      <button class="dash-icon-btn sidebar-toggle" type="button" aria-label="Open dashboard menu" data-sidebar-toggle>☰</button>
+      <div>
+        <div class="dash-topbar-title">{% block dash_title %}Shop overview{% endblock %}</div>
+        <div class="dash-topbar-sub">{% now "l, d F Y" %} · {{ store_settings.store_name }}</div>
+      </div>
+      <div class="dash-topbar-actions">
+        <a class="dash-icon-btn" href="{% url 'dashboard:notifications' %}" aria-label="Notifications">
+          🔔
+          {% if staff_unread_notifications %}<span class="badge-count">{{ staff_unread_notifications }}</span>{% endif %}
+        </a>
+        <a class="btn btn--outline btn--sm" href="{% url 'core:home' %}" target="_blank" rel="noopener">View store</a>
+      </div>
+    </header>
+
+    <main class="dash-content">
+      {% if messages %}
+        <div style="display:grid;gap:8px;margin-bottom:16px;">
+          {% for message in messages %}
+            <div class="dash-note {% if message.tags == 'success' or message.tags == 'info' %}dash-note--info{% endif %}" style="margin:0;">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+{% endwith %}
+<script>
+(function () {
+  const sidebar = document.querySelector("[data-sidebar]");
+  const overlay = document.querySelector("[data-sidebar-overlay]");
+  const toggle = document.querySelector("[data-sidebar-toggle]");
+  if (!sidebar || !toggle) return;
+  const open = () => { sidebar.classList.add("is-open"); if (overlay) overlay.classList.add("is-open"); };
+  const close = () => { sidebar.classList.remove("is-open"); if (overlay) overlay.classList.remove("is-open"); };
+  toggle.addEventListener("click", open);
+  if (overlay) overlay.addEventListener("click", close);
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") close(); });
+})();
+</script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

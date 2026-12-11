@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% load store_extras %}
+{% block title %}Offers · MATHA STORES{% endblock %}
+{% block content %}
+<section class="page-hero page-hero--compact">
+  <div class="container">
+    <span class="eyebrow">Today at MATHA STORES</span>
+    <h1 class="page-title">Offers worth a trip to the shop.</h1>
+    <p class="page-lead">Discounted staples, fresh produce deals and coupon codes from the counter. Prices update as the shopkeeper adds them.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow">On the shelf now</span>
+        <h2 class="section-title">Price drops</h2>
+      </div>
+      <span class="chip">{{ products|length }} deal{{ products|length|pluralize }}</span>
+    </div>
+    <div class="product-grid">
+      {% for product in products %}
+        {% include "partials/product_card.html" with product=product %}
+      {% empty %}
+        <div class="empty-state" style="grid-column:1/-1;">
+          <div class="empty-illustration">🏷️</div>
+          <h2>No active offers right now</h2>
+          <p>New specials are added through the week. Check back tomorrow or browse the full shop.</p>
+          <a class="btn btn--primary" href="{% url 'store:shop' %}">Browse all products</a>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

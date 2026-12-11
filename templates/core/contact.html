@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% load store_extras %}
+
+{% block title %}Contact · MATHA STORES{% endblock %}
+
+{% block content %}
+<section class="page-hero page-hero--compact">
+  <div class="container">
+    <span class="eyebrow">We're a message away</span>
+    <h1 class="page-title">Talk to MATHA STORES</h1>
+    <p class="page-lead">Questions about an order, a product request, or bulk shopping for a function? Send a message or call the shop directly.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container contact-layout">
+    <div class="panel">
+      <h2 class="panel-title">Send a message</h2>
+      <form method="post" action="{% url 'core:contact_send' %}" class="stack-form">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.path }}">
+        {% for field in form %}
+          <div class="form-group">
+            <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} *{% endif %}</label>
+            {{ field }}
+            {% for error in field.errors %}<p class="form-error">{{ error }}</p>{% endfor %}
+          </div>
+        {% endfor %}
+        <button type="submit" class="btn btn--primary">Send message</button>
+      </form>
+    </div>
+
+    <aside class="contact-aside">
+      <div class="panel">
+        <h3>Store</h3>
+        <p>{{ store.address }}</p>
+        <dl class="detail-list">
+          <div><dt>Phone</dt><dd><a href="tel:{{ store.phone }}">{{ store.phone }}</a></dd></div>
+          <div><dt>Email</dt><dd><a href="mailto:{{ store.email }}">{{ store.email }}</a></dd></div>
+          <div><dt>Hours</dt><dd>{{ store.opening_hours }}</dd></div>
+        </dl>
+        <a class="btn btn--primary btn--block" href="https://wa.me/{{ store.whatsapp_number }}" target="_blank" rel="noopener">WhatsApp us</a>
+        <a class="btn btn--outline btn--block" href="https://maps.google.com/?q=Aruvikuzhy+Waterfalls+Pallikathodu+Kottayam" target="_blank" rel="noopener">Get directions</a>
+      </div>
+    </aside>
+  </div>
+</section>
+{% endblock %}

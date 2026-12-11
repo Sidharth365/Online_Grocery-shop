@@ -1,0 +1,73 @@
+{% extends "dashboard/base.html" %}
+{% load store_extras %}
+{% block title %}Inventory · MATHA STORES{% endblock %}
+{% block dash_title %}Inventory management{% endblock %}
+
+{% block content %}
+<div class="dash-page-head">
+  <div>
+    <h1>Inventory</h1>
+    <p>{{ low_count }} low-stock · {{ out_count }} out-of-stock products.</p>
+  </div>
+  <a class="btn btn--outline btn--sm" href="{% url 'dashboard:inventory_export' %}">Export CSV</a>
+</div>
+
+<div class="dash-toolbar">
+  <a class="btn {% if not stock_filter %}btn--primary{% else %}btn--outline{% endif %} btn--sm" href="{% url 'dashboard:inventory' %}">All stock</a>
+  <a class="btn {% if stock_filter == 'low' %}btn--primary{% else %}btn--outline{% endif %} btn--sm" href="?stock=low">Low stock</a>
+  <a class="btn {% if stock_filter == 'out' %}btn--primary{% else %}btn--outline{% endif %} btn--sm" href="?stock=out">Out of stock</a>
+</div>
+
+<div class="dash-grid" style="grid-template-columns:1.6fr .8fr;align-items:start;">
+  <section class="dash-card">
+    <div class="dash-card-head"><h2>Stock levels</h2></div>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>Product</th><th>Stock</th><th>Adjust</th></tr></thead>
+        <tbody>
+          {% for product in products %}
+            <tr>
+              <td>
+                <div class="cell-product">
+                  {% if product.image %}<img src="{{ product.image.url }}" alt="">{% else %}<span class="media-fallback">{{ product.name|slice:":1" }}</span>{% endif %}
+                  <div><strong>{{ product.name }}</strong><small>{{ product.category.name }} · {{ product.sku }}</small></div>
+                </div>
+              </td>
+              <td class="stock-cell {% if product.stock == 0 %}stock-out{% elif product.is_low_stock %}stock-low{% endif %}">
+                {{ product.stock }}<small>threshold {{ product.low_stock_threshold }}</small>
+              </td>
+              <td>
+                <form method="post" action="{% url 'dashboard:inventory_adjust' product.pk %}" style="display:flex;gap:6px;flex-wrap:wrap;min-width:260px;">
+                  {% csrf_token %}
+                  <input type="number" name="change" placeholder="+10 / -2" style="width:88px;padding:7px 9px;font-size:.8rem;" required>
+                  <input type="text" name="reason" placeholder="Reason" style="width:120px;padding:7px 9px;font-size:.8rem;" required>
+                  <button type="submit" class="btn btn--primary btn--sm" style="padding:7px 12px;font-size:.76rem;">Update</button>
+                </form>
+              </td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="3" class="dash-empty">No products in this filter.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="dash-card">
+    <div class="dash-card-head"><h2>Recent stock history</h2></div>
+    {% for entry in history %}
+      <div class="list-row">
+        <div>
+          <strong>{{ entry.product.name|truncatechars:26 }}</strong>
+          <div class="meta">{{ entry.reason|truncatechars:34 }} · {{ entry.created_at|date:"d M, g:i A" }}</div>
+        </div>
+        <span class="value" style="color:{% if entry.change < 0 %}var(--danger){% else %}var(--green){% endif %};">
+          {{ entry.change|stringformat:"+d" }} → {{ entry.stock_after }}
+        </span>
+      </div>
+    {% empty %}
+      <p class="dash-empty">Stock changes will be logged here.</p>
+    {% endfor %}
+  </section>
+</div>
+{% endblock %}

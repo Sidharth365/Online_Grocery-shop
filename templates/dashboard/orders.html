@@ -1,0 +1,60 @@
+{% extends "dashboard/base.html" %}
+{% load store_extras %}
+{% block title %}Orders · MATHA STORES{% endblock %}
+{% block dash_title %}Order management{% endblock %}
+
+{% block content %}
+<div class="dash-page-head">
+  <div>
+    <h1>Orders</h1>
+    <p>{{ orders|length }} order{{ orders|length|pluralize }} in this view.</p>
+  </div>
+  <a class="btn btn--outline btn--sm" href="{% url 'dashboard:reports' %}">Sales report</a>
+</div>
+
+<form class="dash-toolbar" method="get">
+  <div class="grow"><input type="search" name="q" value="{{ filters.q }}" placeholder="Search order ID, customer name, phone or email"></div>
+  <select name="status">
+    <option value="">All statuses</option>
+    {% for value, label in statuses %}
+      <option value="{{ value }}" {% if filters.status == value %}selected{% endif %}>{{ label }}</option>
+    {% endfor %}
+  </select>
+  <select name="payment">
+    <option value="">Any payment</option>
+    {% for value, label in payment_statuses %}
+      <option value="{{ value }}" {% if filters.payment == value %}selected{% endif %}>{{ label }}</option>
+    {% endfor %}
+  </select>
+  <button type="submit" class="btn btn--primary">Filter</button>
+  <a class="btn btn--outline" href="{% url 'dashboard:orders' %}">Clear</a>
+</form>
+
+<div class="dash-card">
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr><th>Order</th><th>Customer</th><th>Items</th><th>Total</th><th>Payment</th><th>Status</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for order in orders %}
+          <tr>
+            <td><strong>{{ order.number }}</strong><br><small class="muted">{% if order.channel == 'counter' %}Counter · {% endif %}{{ order.placed_at|date:"d M Y, g:i A" }}</small></td>
+            <td>{{ order.ship_full_name }}<br><small class="muted">{{ order.ship_phone }}</small></td>
+            <td>{{ order.total_quantity }}</td>
+            <td>₹{{ order.total|inr }}</td>
+            <td>
+              {{ order.get_payment_method_display }}<br>
+              <span class="status-badge status-badge--{{ order.payment_status }}">{{ order.get_payment_status_display }}</span>
+            </td>
+            <td><span class="status-badge status-badge--{{ order.status }}">{{ order.get_status_display }}</span></td>
+            <td class="row-actions"><a href="{% url 'dashboard:order_detail' order.number %}">Manage</a></td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="7" class="dash-empty">No orders match this filter.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

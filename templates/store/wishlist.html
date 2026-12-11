@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Wishlist · MATHA STORES{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="shop-head">
+    <div>
+      <h1>Your wishlist</h1>
+      <p>Favourites saved for your next basket.</p>
+    </div>
+    <a class="text-link" href="{% url 'store:shop' %}">Browse products</a>
+  </div>
+
+  {% if items %}
+    <div class="product-grid wishlist-grid">
+      {% for item in items %}
+        {% include "partials/product_card.html" with product=item.product %}
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state" style="margin-bottom:76px;">
+      <div class="empty-illustration">💚</div>
+      <h2>No favourites yet</h2>
+      <p>Tap the heart on any product to save it here for later.</p>
+      <div class="empty-actions">
+        <a class="btn btn--primary" href="{% url 'store:shop' %}">Find something you love</a>
+      </div>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

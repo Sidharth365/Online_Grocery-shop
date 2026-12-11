@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Create account · MATHA STORES{% endblock %}
+{% block content %}
+<section class="auth-wrap">
+  <div class="container">
+    <div class="auth-grid">
+      <aside class="auth-side">
+        <div>
+          <span class="brand-text brand-text--light"><strong>MATHA</strong><span>STORES</span></span>
+          <h2>Your kitchen, one basket away.</h2>
+          <p>Create a free account and shop fresh produce, pantry staples and daily essentials from Aruvikuzhy.</p>
+        </div>
+        <ul class="auth-list">
+          <li>Faster checkout with saved addresses</li>
+          <li>Order history and one-click reorder</li>
+          <li>Loyalty points on delivered orders</li>
+        </ul>
+      </aside>
+      <div class="auth-card">
+        <h1>Create your account</h1>
+        <p>It takes less than a minute.</p>
+        <form method="post" novalidate>
+          {% csrf_token %}
+          {% if form.non_field_errors %}<div class="form-error">{{ form.non_field_errors }}</div>{% endif %}
+          <div class="form-row">
+            <div class="form-group">
+              <label for="{{ form.first_name.id_for_label }}">First name</label>
+              {{ form.first_name }}
+              {% for error in form.first_name.errors %}<p class="form-error">{{ error }}</p>{% endfor %}
+            </div>
+            <div class="form-group">
+              <label for="{{ form.last_name.id_for_label }}">Last name</label>
+              {{ form.last_name }}
+              {% for error in form.last_name.errors %}<p class="form-error">{{ error }}</p>{% endfor %}
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="{{ form.username.id_for_label }}">Username</label>
+            {{ form.username }}
+            <p class="form-help">{{ form.username.help_text }}</p>
+            {% for error in form.username.errors %}<p class="form-error">{{ error }}</p>{% endfor %}
+          </div>
+          <div class="form-group">
+            <label for="{{ form.email.id_for_label }}">Email</label>
+            {{ form.email }}
+            {% for error in form.email.errors %}<p class="form-error">{{ error }}</p>{% endfor %}
+          </div>
+          <div class="form-group">
+            <label for="{{ form.phone.id_for_label }}">Mobile number</label>
+            {{ form.phone }}
+            {% for error in form.phone.errors %}<p class="form-error">{{ error }}</p>{% endfor %}
+          </div>
+          <div class="form-group">
+            <label for="{{ form.password1.id_for_label }}">Password</label>
+            {{ form.password1 }}
+            {% for error in form.password1.errors %}<p class="form-error">{{ error }}</p>{% endfor %}
+          </div>
+          <div class="form-group">
+            <label for="{{ form.password2.id_for_label }}">Confirm password</label>
+            {{ form.password2 }}
+            {% for error in form.password2.errors %}<p class="form-error">{{ error }}</p>{% endfor %}
+          </div>
+          <button type="submit" class="btn btn--primary">Create account</button>
+        </form>
+        <p class="auth-switch">Already registered? <a href="{% url 'accounts:login' %}">Sign in</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

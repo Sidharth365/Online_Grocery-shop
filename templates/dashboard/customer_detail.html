@@ -1,0 +1,70 @@
+{% extends "dashboard/base.html" %}
+{% load store_extras %}
+{% block title %}{{ customer.display_name }} · MATHA STORES{% endblock %}
+{% block dash_title %}Customer profile{% endblock %}
+
+{% block content %}
+<div class="dash-page-head">
+  <div>
+    <h1>{{ customer.get_full_name|default:customer.username }}</h1>
+    <p>{{ customer.email }}{% if customer.phone %} · {{ customer.phone }}{% endif %} · Joined {{ customer.date_joined|date:"d M Y" }}</p>
+  </div>
+  <a class="btn btn--outline btn--sm" href="{% url 'dashboard:customers' %}">← All customers</a>
+</div>
+
+<div class="dash-grid detail-grid">
+  <section class="dash-card">
+    <div class="dash-card-head"><h2>Order history</h2><span class="muted" style="font-size:.8rem;">{{ orders|length }} order{{ orders|length|pluralize }}</span></div>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>Order</th><th>Date</th><th>Items</th><th>Total</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+          {% for order in orders %}
+            <tr>
+              <td><strong>{{ order.number }}</strong></td>
+              <td><small>{{ order.placed_at|date:"d M Y" }}</small></td>
+              <td>{{ order.total_quantity }}</td>
+              <td>₹{{ order.total|inr }}</td>
+              <td><span class="status-badge status-badge--{{ order.status }}">{{ order.get_status_display }}</span></td>
+              <td class="row-actions"><a href="{% url 'dashboard:order_detail' order.number %}">Open</a></td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="6" class="dash-empty">This customer hasn't ordered yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="dash-grid">
+    <section class="form-card">
+      <h2>Account</h2>
+      <div class="detail-list">
+        <div><dt>Username</dt><dd>{{ customer.username }}</dd></div>
+        <div><dt>Email</dt><dd>{{ customer.email }}</dd></div>
+        <div><dt>Phone</dt><dd>{{ customer.phone|default:"—" }}</dd></div>
+        <div><dt>Loyalty points</dt><dd>{{ customer.profile.loyalty_points|default:0 }}</dd></div>
+        <div><dt>Status</dt><dd>{% if customer.is_active %}Active{% else %}Blocked{% endif %}</dd></div>
+      </div>
+      <form method="post" action="{% url 'dashboard:customer_toggle' customer.pk %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn--outline btn--sm {% if customer.is_active %}{% endif %}">
+          {% if customer.is_active %}Block customer{% else %}Unblock customer{% endif %}
+        </button>
+      </form>
+    </section>
+
+    <section class="form-card">
+      <h2>Addresses</h2>
+      {% for address in addresses %}
+        <p style="font-size:.82rem;border-bottom:1px dashed var(--line);padding-bottom:10px;">
+          <strong>{{ address.full_name }}</strong>{% if address.is_default %} · default{% endif %}<br>
+          {{ address.one_line }}<br>{{ address.phone }}
+        </p>
+      {% empty %}
+        <p class="muted" style="font-size:.84rem;">No saved addresses.</p>
+      {% endfor %}
+    </section>
+  </div>
+</div>
+{% endblock %}

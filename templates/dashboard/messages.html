@@ -1,0 +1,32 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Messages · MATHA STORES{% endblock %}
+{% block dash_title %}Customer messages{% endblock %}
+
+{% block content %}
+<div class="dash-page-head">
+  <div><h1>Messages</h1><p>{{ unread_count }} message{{ unread_count|pluralize }} awaiting a reply.</p></div>
+</div>
+
+<div class="dash-card">
+  {% for message in messages_list %}
+    <div class="list-row" style="align-items:flex-start;">
+      <div style="flex:1;">
+        <strong>{{ message.name }}</strong>
+        <div class="meta">{{ message.email }}{% if message.phone %} · {{ message.phone }}{% endif %} · {{ message.created_at|date:"d M Y, g:i A" }}</div>
+        <p style="font-size:.86rem;margin:8px 0 0;">{{ message.message }}</p>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end;">
+        <span class="status-inline {% if message.is_handled %}on{% else %}off{% endif %}">{% if message.is_handled %}Handled{% else %}New{% endif %}</span>
+        <form method="post" action="{% url 'dashboard:message_handled' message.pk %}">
+          {% csrf_token %}
+          <button type="submit" class="btn btn--outline btn--sm" style="padding:5px 10px;font-size:.72rem;">
+            {% if message.is_handled %}Reopen{% else %}Mark handled{% endif %}
+          </button>
+        </form>
+      </div>
+    </div>
+  {% empty %}
+    <p class="dash-empty">No customer messages yet.</p>
+  {% endfor %}
+</div>
+{% endblock %}

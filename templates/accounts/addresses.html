@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}My addresses · MATHA STORES{% endblock %}
+{% block content %}
+<section class="container account-layout">
+  {% include "accounts/_nav.html" %}
+  <div class="account-content">
+    <div class="panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+        <h1 class="panel-title" style="margin:0;">Delivery addresses</h1>
+        <a class="btn btn--primary btn--sm" href="{% url 'accounts:address_create' %}">Add address</a>
+      </div>
+      <div class="address-grid" style="margin-top:18px;">
+        {% for address in addresses %}
+          <div class="address-card">
+            <strong>{{ address.full_name }} {% if address.is_default %}<span class="cache-badge" style="font-size:.62rem;background:var(--green);color:#fff;padding:2px 7px;border-radius:999px;margin-left:4px;">DEFAULT</span>{% endif %}</strong>
+            <p>{{ address.one_line }}<br>{{ address.phone }}</p>
+            <div class="address-actions">
+              <a href="{% url 'accounts:address_edit' address.pk %}">Edit</a>
+              {% if not address.is_default %}
+                <form method="post" action="{% url 'accounts:address_default' address.pk %}" style="display:inline;">
+                  {% csrf_token %}<button type="submit">Set default</button>
+                </form>
+              {% endif %}
+              <form method="post" action="{% url 'accounts:address_delete' address.pk %}" style="display:inline;" onsubmit="return confirm('Remove this address?');">
+                {% csrf_token %}<button type="submit" class="danger">Delete</button>
+              </form>
+            </div>
+          </div>
+        {% empty %}
+          <p class="muted">No saved addresses yet. Add one to make checkout faster.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

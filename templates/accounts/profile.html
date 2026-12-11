@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% load store_extras %}
+{% block title %}My profile · MATHA STORES{% endblock %}
+{% block content %}
+<section class="container account-layout">
+  {% include "accounts/_nav.html" %}
+  <div class="account-content">
+    <div class="panel">
+      <div class="profile-head">
+        <span class="avatar-initial">{{ user.first_name|default:user.username|slice:":1"|upper }}</span>
+        <div>
+          <h1>{{ user.get_full_name|default:user.username }}</h1>
+          <p>{{ user.email }}{% if user.phone %} · {{ user.phone }}{% endif %} · Member since {{ user.date_joined|date:"M Y" }}</p>
+        </div>
+      </div>
+    </div>
+
+    {% if store_settings.loyalty_enabled %}
+      <div class="points-card">
+        <div>
+          <strong>{{ profile.loyalty_points }}</strong>
+          <span>loyalty points</span>
+        </div>
+        <p style="margin:0;font-size:.8rem;color:rgba(255,255,255,.8);max-width:30em;">
+          Earn {{ store_settings.loyalty_points_per_100 }} point{{ store_settings.loyalty_points_per_100|pluralize }} per ₹100 on delivered orders.
+        </p>
+      </div>
+    {% endif %}
+
+    <div class="panel">
+      <h2 class="panel-title">Account details</h2>
+      <form method="post" class="stack-form" novalidate>
+        {% csrf_token %}
+        <div class="form-row">
+          <div class="form-group">
+            <label for="{{ form.first_name.id_for_label }}">First name</label>
+            {{ form.first_name }}
+            {% for error in form.first_name.errors %}<p class="form-error">{{ error }}</p>{% endfor %}
+          </div>
+          <div class="form-group">
+            <label for="{{ form.last_name.id_for_label }}">Last name</label>
+            {{ form.last_name }}
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="{{ form.email.id_for_label }}">Email</label>
+            {{ form.email }}
+            {% for error in form.email.errors %}<p class="form-error">{{ error }}</p>{% endfor %}
+          </div>
+          <div class="form-group">
+            <label for="{{ form.phone.id_for_label }}">Mobile</label>
+            {{ form.phone }}
+          </div>
+        </div>
+        <button type="submit" class="btn btn--primary">Save changes</button>
+      </form>
+    </div>
+
+    <div class="panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+        <h2 class="panel-title" style="margin:0;">Recent orders</h2>
+        <a class="text-link" href="{% url 'orders:list' %}">All orders</a>
+      </div>
+      <div class="order-list" style="padding:16px 0 0;">
+        {% for order in recent_orders %}
+          <div class="order-card">
+            <div class="order-card-head">
+              <div>
+                <strong>{{ order.number }}</strong>
+                <small>{{ order.placed_at|date:"d M Y, g:i A" }} · {{ order.total_quantity }} item{{ order.total_quantity|pluralize }}</small>
+              </div>
+              <span class="status-badge status-badge--{{ order.status }}">{{ order.get_status_display }}</span>
+            </div>
+            <div class="order-card-foot">
+              <span class="total">₹{{ order.total|inr }}</span>
+              <a class="btn btn--outline btn--sm" href="{% url 'orders:detail' order.number %}">View order</a>
+            </div>
+          </div>
+        {% empty %}
+          <p class="muted">No orders yet. <a class="text-link" href="{% url 'store:shop' %}">Start shopping</a></p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

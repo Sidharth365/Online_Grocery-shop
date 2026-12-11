@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% load store_extras %}
+{% block title %}Order {{ order.number }} · MATHA STORES{% endblock %}
+{% block content %}
+<div class="container">
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="{% url 'orders:list' %}">My orders</a><span class="sep">/</span><span>{{ order.number }}</span>
+  </nav>
+
+  <div class="shop-head">
+    <div>
+      <h1>Order {{ order.number }}</h1>
+      <p>Placed {{ order.placed_at|date:"d M Y, g:i A" }} · {{ order.total_quantity }} item{{ order.total_quantity|pluralize }}</p>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <span class="status-badge status-badge--{{ order.status }}">{{ order.get_status_display }}</span>
+      <span class="status-badge status-badge--{{ order.payment_status }}">{{ order.get_payment_status_display }}</span>
+    </div>
+  </div>
+
+  <div class="order-detail-grid">
+    <div style="display:grid;gap:18px;">
+      <section class="panel">
+        <h2 class="panel-title">Order items</h2>
+        <table class="order-items-table">
+          <thead><tr><th>Item</th><th>Qty</th><th>Price</th><th>Total</th></tr></thead>
+          <tbody>
+            {% for item in order.items.all %}
+              <tr>
+                <td><div class="item-name">
+                  {% if item.product.image %}<img src="{{ item.product.image.url }}" alt="{{ item.product_name }}">{% else %}<span class="media-fallback">{{ item.product_name|slice:":1" }}</span>{% endif %}
+                  <span>
+                    {% if item.product %}<a href="{{ item.product.get_absolute_url }}">{{ item.product_name }}</a>{% else %}{{ item.product_name }}{% endif %}
+                    <br><small class="muted">{{ item.unit }}</small>
+                  </span>
+                </div></td>
+                <td>{{ item.quantity }}</td>
+                <td>₹{{ item.unit_price|inr }}</td>
+                <td>₹{{ item.line_total|inr }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        <div class="order-totals">
+          <div><span>Subtotal</span><span>₹{{ order.subtotal|inr }}</span></div>
+          {% if order.discount %}<div><span>Discount {% if order.coupon %}({{ order.coupon.code }}){% endif %}</span><span>− ₹{{ order.discount|inr }}</span></div>{% endif %}
+          <div><span>Delivery</span><span>{% if order.delivery_charge %}₹{{ order.delivery_charge|inr }}{% else %}Free{% endif %}</span></div>
+          <div class="grand"><span>Total</span><span>₹{{ order.total|inr }}</span></div>
+        </div>
+      </section>
+
+      {% if order.customer_note %}
+        <section class="panel">
+          <h2 class="panel-title">Delivery note</h2>
+          <p style="margin:0;font-size:.88rem;">{{ order.customer_note }}</p>
+        </section>
+      {% endif %}
+
+      <section class="panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+          <h2 class="panel-title" style="margin:0;">Order status</h2>
+          {% if order.payment_method == 'online' and order.payment_status != 'paid' and order.is_live %}
+            <a class="btn btn--primary btn--sm" href="{% url 'payments:start' order.number %}">Pay now</a>
+          {% endif %}
+        </div>
+        <div class="timeline">
+          {% for step in timeline %}
+            <div class="timeline-item {% if step.state == 'done' %}is-done{% elif step.state == 'current' %}is-current{% endif %}">
+              <span class="timeline-dot">{% if step.state == 'done' %}✓{% else %}•{% endif %}</span>
+              <div>
+                <strong>{{ step.label }}</strong>
+                <small>
+                  {% if step.state == 'current' %}Current status{% elif step.state == 'done' %}Completed{% else %}Upcoming{% endif %}
+                </small>
+              </div>
+            </div>
+          {% endfor %}
+          {% if order.status == 'cancelled' or order.status == 'rejected' %}
+            <div class="timeline-item is-current">
+              <span class="timeline-dot">×</span>
+              <div><strong>{{ order.get_status_display }}</strong><small>{{ order.cancelled_at|date:"d M Y, g:i A" }}</small></div>
+            </div>
+          {% endif %}
+        </div>
+        {% for entry in order.history.all %}
+          <p class="muted" style="font-size:.76rem;margin:4px 0;">{{ entry.created_at|date:"d M, g:i A" }} — {{ entry.get_status_display }}{% if entry.note %} · {{ entry.note }}{% endif %}</p>
+        {% endfor %}
+      </section>
+    </div>
+
+    <aside style="display:grid;gap:18px;">
+      <div class="panel">
+        <h2 class="panel-title">Delivery</h2>
+        <p style="font-size:.88rem;margin-bottom:14px;">{{ order.ship_full_name }}<br>{{ order.ship_address }}<br>{{ order.ship_phone }}</p>
+        <div class="detail-list">
+          <div><dt>Payment</dt><dd>{{ order.get_payment_method_display }}</dd></div>
+          <div><dt>Payment status</dt><dd>{{ order.get_payment_status_display }}</dd></div>
+          {% if order.loyalty_points_awarded %}<div><dt>Loyalty earned</dt><dd>{{ order.loyalty_points_awarded }} pts</dd></div>{% endif %}
+        </div>
+        <a class="btn btn--outline btn--block" href="{% url 'orders:invoice' order.number %}">View invoice</a>
+        <form method="post" action="{% url 'orders:reorder' order.number %}" style="margin-top:8px;">
+          {% csrf_token %}
+          <button type="submit" class="btn btn--primary btn--block">Reorder this basket</button>
+        </form>
+        {% if order.is_cancellable %}
+          <form method="post" action="{% url 'orders:cancel' order.number %}" style="margin-top:8px;" onsubmit="return confirm('Cancel this order? Stock will be returned to the shop.');">
+            {% csrf_token %}
+            <button type="submit" class="btn btn--outline btn--block" style="border-color:#e6b8b3;color:var(--danger);">Cancel order</button>
+          </form>
+        {% endif %}
+      </div>
+      <div class="panel">
+        <h3>Need help?</h3>
+        <p class="muted" style="font-size:.84rem;">Questions about this order? The shop answers on WhatsApp during opening hours.</p>
+        <a class="btn btn--primary btn--block" href="{{ whatsapp_url }}" target="_blank" rel="noopener">Chat with MATHA STORES</a>
+      </div>
+    </aside>
+  </div>
+</div>
+{% endblock %}

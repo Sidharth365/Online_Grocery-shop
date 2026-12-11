@@ -1,0 +1,12 @@
+{% load store_extras %}
+{% if messages %}
+  <div class="toast-stack" data-toasts>
+    {% for message in messages %}
+      <div class="toast toast--{{ message.tags|default:'info' }}" role="status">
+        <span class="toast-dot"></span>
+        <p>{{ message }}</p>
+        <button type="button" class="toast-close" aria-label="Dismiss" data-toast-close>&times;</button>
+      </div>
+    {% endfor %}
+  </div>
+{% endif %}

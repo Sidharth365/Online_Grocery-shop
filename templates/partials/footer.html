@@ -1,0 +1,55 @@
+{% load store_extras %}
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <span class="brand-text brand-text--light"><strong>MATHA</strong><span>STORES</span></span>
+        <p>Your neighbourhood mini supermarket in Aruvikuzhy, Kottayam — fresh produce, everyday essentials and honest prices, now delivered to your door.</p>
+        <div class="footer-contact">
+          <a href="https://maps.google.com/?q=Aruvikuzhy+Waterfalls+Pallikathodu+Kottayam" target="_blank" rel="noopener">{{ store_settings.address }}</a>
+          <a href="tel:{{ store_settings.phone }}">{{ store_settings.phone }}</a>
+          <a href="mailto:{{ store_settings.email }}">{{ store_settings.email }}</a>
+        </div>
+      </div>
+
+      <div class="footer-links">
+        <h4>Shop</h4>
+        {% for category in nav_categories|slice:":6" %}
+          <a href="{{ category.get_absolute_url }}">{{ category.name }}</a>
+        {% endfor %}
+        <a href="{% url 'store:offers' %}">Offers &amp; coupons</a>
+      </div>
+
+      <div class="footer-links">
+        <h4>Your account</h4>
+        <a href="{% url 'orders:list' %}">My orders</a>
+        <a href="{% url 'store:cart' %}">Cart</a>
+        <a href="{% url 'store:wishlist' %}">Wishlist</a>
+        <a href="{% url 'accounts:profile' %}">Profile</a>
+        <a href="{% url 'core:about' %}">Our story</a>
+        <a href="{% url 'core:contact' %}">Contact us</a>
+      </div>
+
+      <div class="footer-news">
+        <h4>Fresh offers in your inbox</h4>
+        <p>Weekly specials, seasonal produce and members-only coupons.</p>
+        <form class="footer-news-form" method="post" action="{% url 'core:newsletter' %}">
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{{ request.path }}">
+          <input type="email" name="email" required placeholder="you@example.com" aria-label="Email address">
+          <button type="submit" class="btn btn--primary btn--sm">Subscribe</button>
+        </form>
+        <div class="footer-social">
+          <a href="https://wa.me/{{ store_settings.whatsapp_number }}" target="_blank" rel="noopener" aria-label="WhatsApp">WhatsApp</a>
+          <a href="https://instagram.com" target="_blank" rel="noopener" aria-label="Instagram">Instagram</a>
+          <a href="https://facebook.com" target="_blank" rel="noopener" aria-label="Facebook">Facebook</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <span>&copy; {% now "Y" %} MATHA STORES · Daiz Mathew, Aruvikuzhy, Kottayam, Kerala</span>
+      <span>Cash on Delivery · UPI &amp; Cards via Razorpay · Made for a real neighbourhood store</span>
+    </div>
+  </div>
+</footer>

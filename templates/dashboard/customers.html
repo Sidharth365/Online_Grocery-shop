@@ -1,0 +1,50 @@
+{% extends "dashboard/base.html" %}
+{% load store_extras %}
+{% block title %}Customers · MATHA STORES{% endblock %}
+{% block dash_title %}Customer management{% endblock %}
+
+{% block content %}
+<div class="dash-page-head">
+  <div><h1>Customers</h1><p>{{ customers|length }} registered customer{{ customers|length|pluralize }}.</p></div>
+</div>
+
+<form class="dash-toolbar" method="get">
+  <div class="grow"><input type="search" name="q" value="{{ query }}" placeholder="Search name, email or phone"></div>
+  <button type="submit" class="btn btn--primary">Search</button>
+  <a class="btn btn--outline" href="{% url 'dashboard:customers' %}">Clear</a>
+</form>
+
+<div class="dash-card">
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead><tr><th>Customer</th><th>Contact</th><th>Orders</th><th>Spent</th><th>Joined</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+        {% for customer in customers %}
+          <tr>
+            <td>
+              <div class="cell-product">
+                <span class="avatar-initial">{{ customer.first_name|default:customer.username|slice:":1"|upper }}</span>
+                <div><strong>{{ customer.get_full_name|default:customer.username }}</strong><small>{{ customer.username }}</small></div>
+              </div>
+            </td>
+            <td>{{ customer.email }}<br><small class="muted">{{ customer.phone|default:"No phone" }}</small></td>
+            <td>{{ customer.order_total }}</td>
+            <td>₹{{ customer.spent|inr }}</td>
+            <td><small>{{ customer.date_joined|date:"d M Y" }}</small></td>
+            <td><span class="status-inline {% if customer.is_active %}on{% else %}off{% endif %}">{% if customer.is_active %}Active{% else %}Blocked{% endif %}</span></td>
+            <td class="row-actions">
+              <a href="{% url 'dashboard:customer_detail' customer.pk %}">View</a>
+              <form method="post" action="{% url 'dashboard:customer_toggle' customer.pk %}" onsubmit="return confirm('Change access for this customer?');">
+                {% csrf_token %}
+                <button type="submit" class="{% if customer.is_active %}danger{% endif %}">{% if customer.is_active %}Block{% else %}Unblock{% endif %}</button>
+              </form>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="7" class="dash-empty">No customers yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

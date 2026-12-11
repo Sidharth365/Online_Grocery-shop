@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% load store_extras %}
+{% block title %}Checkout · MATHA STORES{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="shop-head">
+    <div>
+      <h1>Checkout</h1>
+      <p>Confirm your delivery details and how you'd like to pay.</p>
+    </div>
+    <a class="text-link" href="{% url 'store:cart' %}">← Back to cart</a>
+  </div>
+
+  <form method="post" class="checkout-layout" data-protect>
+    {% csrf_token %}
+    <div class="checkout-main">
+      <section class="checkout-card">
+        <h2><span class="step-label">1</span> Delivery address</h2>
+        <p>We deliver around Aruvikuzhy, Pallikathodu and nearby Kottayam routes.</p>
+        {% if addresses %}
+          <div class="address-options">
+            {% for address in addresses %}
+              <label class="address-option {% if address.is_default %}is-selected{% endif %}">
+                <input type="radio" name="address_id" value="{{ address.pk }}" {% if address.is_default or forloop.first %}checked{% endif %} required>
+                <span>
+                  <strong>{{ address.full_name }}{% if address.is_default %}<span class="badge">Default</span>{% endif %}</strong>
+                  <span>{{ address.one_line }}</span>
+                  <span>{{ address.phone }}</span>
+                </span>
+              </label>
+            {% endfor %}
+          </div>
+          <a class="add-address-link" href="{% url 'accounts:address_create' %}?next={% url 'orders:checkout' %}">+ Add a new address</a>
+        {% else %}
+          <div class="empty-note" style="margin:0;">
+            <p style="margin-bottom:12px;">No delivery address saved yet.</p>
+            <a class="btn btn--primary btn--sm" href="{% url 'accounts:address_create' %}?next={% url 'orders:checkout' %}">Add delivery address</a>
+          </div>
+        {% endif %}
+      </section>
+
+      <section class="checkout-card">
+        <h2><span class="step-label">2</span> Payment method</h2>
+        <p>Cash on Delivery, or pay securely online through Razorpay.</p>
+        <div class="payment-options">
+          <label class="payment-option">
+            <input type="radio" name="payment_method" value="cod" {% if cod_available %}checked{% else %}disabled{% endif %}>
+            <span>
+              <strong>Cash on Delivery</strong>
+              <span>{% if cod_available %}Pay when your groceries arrive. Limit ₹{{ store.cod_max_amount|inr }}.{% else %}Unavailable for this order amount.{% endif %}</span>
+            </span>
+            <span class="pay-tag">COD</span>
+          </label>
+          <label class="payment-option">
+            <input type="radio" name="payment_method" value="online" {% if not online_payments_available %}disabled{% endif %} {% if not cod_available and online_payments_available %}checked{% endif %}>
+            <span>
+              <strong>Pay online</strong>
+              <span>{% if online_payments_available %}UPI, cards and net banking via Razorpay. Payment is verified on our server.{% else %}Online payment is not configured yet. Please contact the shop.{% endif %}</span>
+            </span>
+            <span class="pay-tag">Razorpay</span>
+          </label>
+        </div>
+      </section>
+
+      <section class="checkout-card">
+        <h2><span class="step-label">3</span> Delivery note <span class="muted" style="font-family:var(--font-body);font-size:.78rem;font-weight:400;">(optional)</span></h2>
+        <textarea name="customer_note" rows="3" placeholder="Landmark, gate instructions, or anything the shop should know."></textarea>
+      </section>
+
+      <section class="checkout-card">
+        <h2>Coupon</h2>
+        {% if coupon %}
+          <div class="coupon-applied">
+            <span><strong>{{ coupon.code }}</strong> applied — you saved ₹{{ discount|inr }}</span>
+            <form method="post" action="{% url 'orders:coupon_remove' %}">
+              {% csrf_token %}
+              <button type="submit" class="cart-remove">Remove</button>
+            </form>
+          </div>
+        {% else %}
+          <div class="coupon-inline">
+            <input type="text" name="code" form="coupon-form" placeholder="Enter coupon code" autocomplete="off">
+            <button type="submit" form="coupon-form" class="btn btn--outline">Apply</button>
+          </div>
+          <p class="form-help">Coupons are validated on the server against your basket total.</p>
+        {% endif %}
+      </section>
+    </div>
+
+    <aside class="checkout-aside">
+      <div class="summary-card">
+        <h2>Your order</h2>
+        {% for item in items %}
+          <div class="mini-item">
+            {% if item.product.image %}<img src="{{ item.product.image.url }}" alt="{{ item.product.name }}">{% else %}<span class="media-fallback">{{ item.product.name|slice:":1" }}</span>{% endif %}
+            <span>{{ item.product.name }}<br><span class="qty">{{ item.quantity }} × ₹{{ item.unit_price|inr }}</span></span>
+            <span class="price">₹{{ item.line_total|inr }}</span>
+          </div>
+        {% endfor %}
+        <div class="summary-row" style="margin-top:10px;"><span>Subtotal</span><span>₹{{ subtotal|inr }}</span></div>
+        {% if discount %}<div class="summary-row summary-row--saving"><span>Coupon ({{ coupon.code }})</span><span>− ₹{{ discount|inr }}</span></div>{% endif %}
+        <div class="summary-row"><span>Delivery</span><span>{% if delivery_charge %}₹{{ delivery_charge|inr }}{% else %}Free{% endif %}</span></div>
+        <div class="summary-total"><span>Total</span><span>₹{{ total|inr }}</span></div>
+        <button type="submit" class="btn btn--primary btn--block" data-place-order {% if not addresses %}disabled{% endif %}>Place order</button>
+        <p class="summary-note">By placing the order you agree to be contacted about delivery. Stock is reserved when the order is confirmed.</p>
+      </div>
+    </aside>
+  </form>
+
+  <form id="coupon-form" method="post" action="{% url 'orders:coupon_apply' %}" hidden>
+    {% csrf_token %}
+  </form>
+</div>
+{% endblock %}

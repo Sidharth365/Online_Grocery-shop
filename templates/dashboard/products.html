@@ -1,0 +1,86 @@
+{% extends "dashboard/base.html" %}
+{% load store_extras %}
+{% block title %}Products · MATHA STORES{% endblock %}
+{% block dash_title %}Product management{% endblock %}
+
+{% block content %}
+<div class="dash-page-head">
+  <div>
+    <h1>Products</h1>
+    <p>{{ products|length }} product{{ products|length|pluralize }} shown · manage price, stock and visibility.</p>
+  </div>
+  <div class="dash-page-actions">
+    <a class="btn btn--primary btn--sm" href="{% url 'dashboard:product_create' %}">+ Add product</a>
+  </div>
+</div>
+
+<form class="dash-toolbar" method="get">
+  <div class="grow"><input type="search" name="q" value="{{ filters.q }}" placeholder="Search by name, SKU or brand"></div>
+  <select name="category">
+    <option value="">All categories</option>
+    {% for category in categories %}
+      <option value="{{ category.slug }}" {% if filters.category == category.slug %}selected{% endif %}>{{ category.name }}</option>
+    {% endfor %}
+  </select>
+  <select name="stock">
+    <option value="">Any stock</option>
+    <option value="low" {% if filters.stock == 'low' %}selected{% endif %}>Low stock</option>
+    <option value="out" {% if filters.stock == 'out' %}selected{% endif %}>Out of stock</option>
+  </select>
+  <button type="submit" class="btn btn--primary">Filter</button>
+  <a class="btn btn--outline" href="{% url 'dashboard:products' %}">Clear</a>
+</form>
+
+<div class="dash-card">
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr><th>Product</th><th>Category</th><th>Price</th><th>Stock</th><th>Visibility</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for product in products %}
+          <tr>
+            <td>
+              <div class="cell-product">
+                {% if product.image %}<img src="{{ product.image.url }}" alt="{{ product.name }}">{% else %}<span class="media-fallback">{{ product.name|slice:":1" }}</span>{% endif %}
+                <div>
+                  <strong>{{ product.name }}</strong>
+                  <small>{{ product.sku }} · {{ product.unit }}{% if product.is_featured %} · Featured{% endif %}</small>
+                </div>
+              </div>
+            </td>
+            <td>{{ product.category.name }}</td>
+            <td>
+              ₹{{ product.current_price|inr }}
+              {% if product.has_discount %}<br><small class="muted"><s>₹{{ product.price|inr }}</s></small>{% endif %}
+            </td>
+            <td class="stock-cell {% if product.stock == 0 %}stock-out{% elif product.is_low_stock %}stock-low{% endif %}">
+              {{ product.stock }}
+              <small>{% if product.stock == 0 %}Out{% elif product.is_low_stock %}Low{% else %}OK{% endif %}</small>
+            </td>
+            <td>
+              <span class="status-inline {% if product.is_active %}on{% else %}off{% endif %}">
+                {% if product.is_active %}Active{% else %}Hidden{% endif %}
+              </span>
+            </td>
+            <td class="row-actions">
+              <a href="{{ product.get_absolute_url }}" target="_blank" rel="noopener">View</a>
+              <a href="{% url 'dashboard:product_edit' product.pk %}">Edit</a>
+              <form method="post" action="{% url 'dashboard:product_toggle' product.pk %}">
+                {% csrf_token %}
+                <button type="submit">{% if product.is_active %}Hide{% else %}Show{% endif %}</button>
+              </form>
+              <form method="post" action="{% url 'dashboard:product_delete' product.pk %}" onsubmit="return confirm('Delete {{ product.name|escapejs }}? This cannot be undone.');">
+                {% csrf_token %}
+                <button type="submit" class="danger">Delete</button>
+              </form>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="6" class="dash-empty">No products found. <a class="text-link" href="{% url 'dashboard:product_create' %}">Add your first product</a>.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

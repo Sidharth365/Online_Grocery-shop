@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% load store_extras %}
+{% block title %}Pay for order {{ order.number }} · MATHA STORES{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="pay-page">
+    <div class="panel">
+      <span class="eyebrow">Secure online payment</span>
+      <h1 class="panel-title">Order {{ order.number }}</h1>
+      <p class="pay-amount">₹{{ order.total|inr }}</p>
+      <p class="pay-note">{{ order.total_quantity }} item{{ order.total_quantity|pluralize }} · {{ order.get_payment_method_display }}</p>
+      <p class="pay-note">Payment is verified on our server using Razorpay's signature. Your order is only marked paid after verification succeeds.</p>
+      <button type="button" class="btn btn--primary btn--lg btn--block" id="pay-button" style="margin-top:18px;">Pay ₹{{ order.total|inr }} securely</button>
+      <p class="pay-status" id="pay-status" aria-live="polite"></p>
+      <a href="{% url 'orders:detail' order.number %}" style="font-size:.82rem;color:var(--muted);">Pay later / view order</a>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+(function () {
+  const button = document.getElementById("pay-button");
+  const status = document.getElementById("pay-status");
+  const csrf = document.querySelector('meta[name="csrf-token"]').content;
+  const setStatus = (text, type) => {
+    status.textContent = text;
+    status.className = "pay-status" + (type ? " is-" + type : "");
+  };
+
+  async function verify(payload) {
+    setStatus("Verifying payment with the server…");
+    const res = await fetch("{% url 'payments:verify' order.number %}", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-CSRFToken": csrf },
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.ok && data.ok) {
+      setStatus("Payment successful. Redirecting…", "ok");
+      window.location.href = data.success_url || "{% url 'orders:success' order.number %}";
+    } else {
+      setStatus(data.message || "Payment verification failed. Please contact the shop.", "error");
+      button.disabled = false;
+      button.textContent = "Try again";
+    }
+  }
+
+  button.addEventListener("click", async () => {
+    button.disabled = true;
+    button.textContent = "Opening secure checkout…";
+    setStatus("");
+    try {
+      const res = await fetch("{% url 'payments:create' order.number %}", {
+        method: "POST",
+        headers: { "X-CSRFToken": csrf, "X-Requested-With": "XMLHttpRequest" },
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        setStatus(data.message || "Could not start the payment.", "error");
+        button.disabled = false;
+        button.textContent = "Try again";
+        return;
+      }
+      if (typeof Razorpay === "undefined") {
+        setStatus("Payment gateway could not load. Check your connection and retry.", "error");
+        button.disabled = false;
+        button.textContent = "Try again";
+        return;
+      }
+      const checkout = new Razorpay({
+        key: data.key_id,
+        order_id: data.provider_order_id,
+        amount: data.amount,
+        currency: data.currency,
+        name: data.name,
+        description: data.description,
+        prefill: data.prefill,
+        theme: { color: "#146b40" },
+        handler: function (response) {
+          verify({
+            razorpay_order_id: response.razorpay_order_id,
+            razorpay_payment_id: response.razorpay_payment_id,
+            razorpay_signature: response.razorpay_signature,
+          });
+        },
+        modal: {
+          ondismiss: function () {
+            button.disabled = false;
+            button.textContent = "Pay ₹{{ order.total|inr }} securely";
+            setStatus("Payment window closed. Your order is still pending.", "error");
+          },
+        },
+      });
+      checkout.open();
+    } catch (err) {
+      setStatus("Something went wrong starting the payment. Please retry.", "error");
+      button.disabled = false;
+      button.textContent = "Try again";
+    }
+  });
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Banners · MATHA STORES{% endblock %}
+{% block dash_title %}Promotions &amp; banners{% endblock %}
+
+{% block content %}
+<div class="dash-page-head">
+  <div><h1>Banners</h1><p>Control the promotional strip on the homepage.</p></div>
+  <a class="btn btn--primary btn--sm" href="{% url 'dashboard:banner_create' %}">+ Add banner</a>
+</div>
+
+<div class="dash-card">
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead><tr><th>Banner</th><th>Placement</th><th>Window</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+        {% for banner in banners %}
+          <tr>
+            <td>
+              <div class="cell-product">
+                {% if banner.image %}<img src="{{ banner.image.url }}" alt="">{% else %}<span class="media-fallback">{{ banner.title|slice:":1" }}</span>{% endif %}
+                <div><strong>{{ banner.title }}</strong><small>{{ banner.subtitle|truncatechars:48 }}</small></div>
+              </div>
+            </td>
+            <td>{{ banner.get_placement_display }}</td>
+            <td><small>{% if banner.starts_at %}{{ banner.starts_at|date:"d M Y" }}{% else %}Always{% endif %}<br>{% if banner.ends_at %}to {{ banner.ends_at|date:"d M Y" }}{% endif %}</small></td>
+            <td><span class="status-inline {% if banner.is_live %}on{% else %}off{% endif %}">{% if banner.is_live %}Live{% else %}Hidden{% endif %}</span></td>
+            <td class="row-actions">
+              <a href="{% url 'dashboard:banner_edit' banner.pk %}">Edit</a>
+              <form method="post" action="{% url 'dashboard:banner_delete' banner.pk %}" onsubmit="return confirm('Delete this banner?');">
+                {% csrf_token %}<button type="submit" class="danger">Delete</button>
+              </form>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="5" class="dash-empty">No banners yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

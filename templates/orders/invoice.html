@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% load store_extras %}
+{% block title %}Invoice {{ order.number }} · MATHA STORES{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="print-bar no-print">
+    <a class="btn btn--outline btn--sm" href="{% url 'orders:detail' order.number %}">Back to order</a>
+    <button class="btn btn--primary btn--sm" onclick="window.print()">Print / Save PDF</button>
+  </div>
+
+  <div class="invoice-page">
+    <div class="invoice-head">
+      <div>
+        <h1>MATHA STORES</h1>
+        <p>{{ store.address }}</p>
+        <p>{{ store.phone }} · {{ store.email }}</p>
+        {% if store.gstin %}<p>GSTIN: {{ store.gstin }}</p>{% endif %}
+      </div>
+      <div style="text-align:right;">
+        <h2 style="font-family:var(--font-display);color:var(--green-deep);">INVOICE</h2>
+        <p><strong>{{ order.number }}</strong></p>
+        <p>{{ order.placed_at|date:"d M Y, g:i A" }}</p>
+        <p>Payment: {{ order.get_payment_method_display }}</p>
+        <p>Status: {{ order.get_payment_status_display }}</p>
+      </div>
+    </div>
+
+    <div class="invoice-meta">
+      <div>
+        <h4>Billed to</h4>
+        <strong>{{ order.ship_full_name }}</strong><br>
+        {{ order.ship_address }}<br>
+        {{ order.ship_phone }}<br>
+        {{ order.user.email }}
+      </div>
+      <div>
+        <h4>Delivery</h4>
+        <strong>{{ order.get_status_display }}</strong><br>
+        {% if order.delivered_at %}Delivered {{ order.delivered_at|date:"d M Y" }}{% else %}Expected on the next local route{% endif %}
+      </div>
+    </div>
+
+    <table class="invoice-table">
+      <thead><tr><th>#</th><th>Item</th><th>Unit price</th><th>Qty</th><th>Amount</th></tr></thead>
+      <tbody>
+        {% for item in order.items.all %}
+          <tr>
+            <td>{{ forloop.counter }}</td>
+            <td>{{ item.product_name }}{% if item.unit %} <small class="muted">({{ item.unit }})</small>{% endif %}</td>
+            <td>₹{{ item.unit_price|inr }}</td>
+            <td>{{ item.quantity }}</td>
+            <td>₹{{ item.line_total|inr }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <div class="invoice-totals">
+      <div><span>Subtotal</span><span>₹{{ order.subtotal|inr }}</span></div>
+      {% if order.discount %}<div><span>Discount</span><span>− ₹{{ order.discount|inr }}</span></div>{% endif %}
+      <div><span>Delivery charge</span><span>₹{{ order.delivery_charge|inr }}</span></div>
+      <div class="grand"><span>Total</span><span>₹{{ order.total|inr }}</span></div>
+    </div>
+
+    <div class="invoice-foot">
+      <p>Thank you for shopping with MATHA STORES. This is a computer-generated invoice.</p>
+      <p>For queries: {{ store.phone }} · {{ store.email }}</p>
+    </div>
+  </div>
+</div>
+{% endblock %}
